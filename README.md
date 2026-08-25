@@ -92,6 +92,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 git clone https://github.com/4ntiDandruff/CH341A-BIOS-Flasher-Tauri.git
 cd CH341A-BIOS-Flasher-Tauri
 npm install
+export PATH="$HOME/.cargo/bin:$PATH"  # jika cargo: command not found
 ```
 
 ### 3. Mode Development (Debug)
