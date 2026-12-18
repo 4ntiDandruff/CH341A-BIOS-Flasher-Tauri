@@ -1,6 +1,291 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const root = document.getElementById("app");
-  if (root) {
-    root.dataset.ready = "true";
+import { playSuccess } from "./audio.js";
+import { renderDmiPanel } from "./dmi-panel.js";
+import { initHexView, loadHexPage, renderHexView } from "./hex-view.js";
+import { mountStaticIcons } from "./icons.js";
+import { renderMePanel } from "./me-panel.js";
+import { initModals, openAboutModal, openChangelogModal, openInjectorModal, openMeCleanModal, showBsod } from "./modals.js";
+import { gateHardwareAction, isStandard3v3 } from "./preflight.js";
+import { appendLog, clearLogs, getState, setState, showToast, subscribe } from "./store.js";
+import { invokeCmd, listenEvent, openFileDialog, saveFileDialog } from "./tauri-api.js";
+
+const byId = (id) => document.getElementById(id);
+const onClick = (id, fn) => byId(id)?.addEventListener("click", () => Promise.resolve().then(fn).catch(showBsod));
+const BUSY_IDS = [
+  "btn-detect", "btn-read", "btn-write", "btn-verify", "btn-erase", "btn-blank", "btn-instant",
+  "btn-wp-check", "btn-wp-disable", "btn-load", "btn-backup", "btn-compare", "btn-open-injector", "btn-open-me",
+];
+const SIMPLE_HW_OPS = [
+  ["btn-write", "write", "Write BIOS", "write_bios", true],
+  ["btn-verify", "verify", "Verify BIOS", "verify_bios", false],
+  ["btn-erase", "erase", "Erase Chip", "erase_bios", false],
+  ["btn-blank", "blank", "Blank Check", "blank_check_bios", false],
+  ["btn-instant", "instant", "Instant Mode", "instant_flash", true],
+];
+
+function fmtSize(bytes) {
+  if (!bytes) return "0 B";
+  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(2)} MB`;
+  return bytes >= 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${bytes} B`;
+}
+
+async function runTask(label, fn) {
+  if (getState().busy) return null;
+  setState({ busy: true, progressPercent: 0, progressStage: `${label}...` });
+  try { return await fn(); } finally { setState({ busy: false }); }
+}
+
+async function doBackupNow() {
+  const st = getState();
+  if (!st.summary.loaded) {
+    showToast("Buffer kosong - belum ada data untuk di-backup", "warn");
+    return false;
+  }
+  const def = st.selectedChip ? `${st.selectedChip.replace(/[^A-Za-z0-9._-]/g, "_")}_backup.bin` : "bios_backup.bin";
+  const path = await saveFileDialog({ title: "Simpan Backup BIOS (.bin)", defaultPath: def });
+  if (!path) return false;
+  const res = await invokeCmd("backup_bios", { path });
+  setState({ summary: await invokeCmd("get_buffer_summary") });
+  playSuccess();
+  appendLog(`Backup tersimpan: ${res.path} (${res.size_bytes} B, MD5 ${res.md5})`);
+  showToast(`Backup tersimpan (MD5 ${res.md5.slice(0, 10)})`, "info");
+  return true;
+}
+
+async function onBufferUpdated(summary) {
+  setState({ summary, compareResult: null, lastSearchOffset: null, hexOffset: 0 });
+  await loadHexPage(0, showBsod);
+}
+
+function renderHeader(st) {
+  const usbBadge = byId("usb-badge");
+  if (usbBadge) {
+    usbBadge.className = `min-h-[36px] px-3 rounded-[8px] text-xs font-medium flex items-center gap-2 ${st.usbConnected ? "bg-good-bg text-good-ink" : "bg-bad-bg text-bad-ink"}`;
+    byId("usb-label").textContent = st.usbConnected ? "CH341A Terhubung" : "CH341A Terputus";
+  }
+  const sel = byId("chip-select");
+  if (sel) {
+    if (st.chips.length === 0) {
+      sel.innerHTML = `<option value="">Belum ada chip terdeteksi</option>`;
+    } else if (sel.options.length !== st.chips.length || sel.value !== st.selectedChip) {
+      sel.innerHTML = st.chips.map((c) => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+      sel.value = st.selectedChip;
+    }
+    sel.disabled = st.busy || st.chips.length === 0;
+  }
+  const vBadge = byId("voltage-badge");
+  if (!vBadge) return;
+  const [cls, txt] = !st.chipInfo
+    ? ["bg-elevated text-subtle", "N/A"]
+    : isStandard3v3(st.chipInfo)
+      ? ["bg-good-bg text-good-ink", `${st.chipInfo.voltage} (${st.chipInfo.size_kb} KB)`]
+      : ["bg-warn-bg text-warn-ink font-semibold", `PERHATIAN: ${st.chipInfo.voltage}`];
+  vBadge.className = `min-h-[36px] px-2.5 rounded-[8px] font-mono text-xs flex items-center ${cls}`;
+  vBadge.textContent = txt;
+}
+
+function renderTelemetry(st) {
+  const s = st.summary;
+  byId("buf-source").textContent = s.loaded ? `Sumber: ${s.source_name}` : "Buffer: Kosong";
+  byId("buf-size").textContent = s.loaded ? `${fmtSize(s.size_bytes)} (${s.used_pct}% terisi)` : "0 B";
+  byId("buf-md5").textContent = s.loaded ? `MD5: ${s.md5}` : "MD5: -";
+  const badge = byId("buf-state-badge");
+  if (badge) {
+    const [cls, txt] = !s.loaded ? ["bg-elevated text-subtle font-medium", "Siaga"]
+      : s.dirty ? ["bg-warn-bg text-warn-ink font-semibold", "Dimodifikasi (Belum Simpan)"]
+      : !s.saved_backup ? ["bg-warn-bg text-warn-ink font-semibold", "Belum Backup"]
+      : ["bg-good-bg text-good-ink font-medium", "Tersimpan"];
+    badge.className = `px-2.5 py-1 rounded-[8px] text-xs ${cls}`;
+    badge.textContent = txt;
+  }
+  const wpEl = byId("wp-summary");
+  if (wpEl) {
+    wpEl.classList.toggle("hidden", !st.wpStatus);
+    if (st.wpStatus) {
+      wpEl.className = `font-mono text-xs px-2 py-0.5 rounded-[8px] ${st.wpStatus.enabled ? "bg-warn-bg text-warn-ink" : "bg-good-bg text-good-ink"}`;
+      wpEl.textContent = `WP: ${st.wpStatus.mode}`;
+    }
+  }
+  byId("op-progress").value = st.progressPercent;
+  byId("op-stage").textContent = `${st.progressStage} (${Math.round(st.progressPercent)}%)`;
+
+  const diffBanner = byId("diff-banner");
+  const btnClear = byId("btn-clear-diff");
+  if (diffBanner && btnClear) {
+    diffBanner.classList.toggle("hidden", !st.compareResult);
+    btnClear.classList.toggle("hidden", !st.compareResult);
+    if (st.compareResult) {
+      diffBanner.className = `rounded-[8px] px-3 py-2 text-xs font-mono ${st.compareResult.identical ? "bg-good-bg text-good-ink" : "bg-warn-bg text-warn-ink"}`;
+      diffBanner.textContent = st.compareResult.message;
+    }
+  }
+}
+
+function renderAll(st) {
+  renderHeader(st);
+  renderTelemetry(st);
+  for (const btn of document.querySelectorAll(".pass-btn")) {
+    const on = Number(btn.dataset.passes) === st.readPasses;
+    btn.className = `pass-btn min-h-[36px] rounded-[8px] text-xs font-semibold font-mono cursor-pointer transition-colors ${on ? "bg-accent text-ink" : "bg-surface hover:bg-hover text-muted"}`;
+  }
+  byId("btn-read-label").textContent = st.readPasses === 1 ? "Read Chip (1x)" : `Safe Read (${st.readPasses}x MD5)`;
+  for (const btn of document.querySelectorAll(".tab-btn")) {
+    const on = btn.dataset.tab === st.activeTab;
+    btn.className = `tab-btn min-h-[44px] px-4 rounded-[8px] text-sm font-medium cursor-pointer transition-colors ${on ? "bg-accent text-ink" : "bg-transparent hover:bg-hover text-muted"}`;
+  }
+  for (const panel of document.querySelectorAll(".tab-panel")) {
+    panel.classList.toggle("hidden", panel.id !== `panel-${st.activeTab}`);
+  }
+  for (const id of BUSY_IDS) {
+    const el = byId(id);
+    if (el) el.disabled = st.busy;
+  }
+  renderHexView(st);
+  renderDmiPanel(st, { onBufferUpdated, onError: showBsod });
+  renderMePanel(st, { onBufferUpdated, onError: showBsod, onOpenMeClean: openMeCleanModal });
+  const logOut = byId("log-output");
+  if (logOut) {
+    logOut.textContent = st.logs.join("\n") || "Menunggu aktivitas...";
+    logOut.scrollTop = logOut.scrollHeight;
+  }
+  const toast = byId("toast");
+  if (toast) {
+    toast.classList.toggle("hidden", !st.toast);
+    if (st.toast) {
+      toast.className = `fixed bottom-4 right-4 z-50 px-4 py-3 rounded-[12px] text-xs font-medium ${st.toast.tone === "warn" ? "bg-warn-bg text-warn-ink" : "bg-hover text-ink"}`;
+      toast.textContent = st.toast.message;
+    }
+  }
+}
+
+async function execHw(action, fn) {
+  if (!(await gateHardwareAction(action, getState(), doBackupNow))) return;
+  await fn();
+}
+
+function bindEvents() {
+  document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => setState({ activeTab: b.dataset.tab })));
+  document.querySelectorAll(".pass-btn").forEach((b) => b.addEventListener("click", () => setState({ readPasses: Number(b.dataset.passes) })));
+  onClick("btn-about", openAboutModal);
+  onClick("btn-changelog", openChangelogModal);
+  onClick("btn-open-injector", openInjectorModal);
+  onClick("btn-open-me", openMeCleanModal);
+  onClick("btn-backup", doBackupNow);
+  onClick("btn-log-clear", clearLogs);
+
+  byId("chip-select")?.addEventListener("change", async (e) => {
+    if (!e.target.value) return;
+    try {
+      const info = await invokeCmd("select_chip", { chip: e.target.value });
+      setState({ selectedChip: e.target.value, chipInfo: info, wpStatus: null });
+      appendLog(`Chip dipilih: ${e.target.value} (${info.voltage}, ${info.size_kb} KB)`);
+    } catch (err) { showBsod(err); }
+  });
+
+  onClick("btn-detect", async () => {
+    try {
+      const res = await runTask("Detect Chip", () => invokeCmd("detect_chip"));
+      if (!res) return;
+      setState({ chips: res.chips, selectedChip: res.selected, chipInfo: res.chip_info, wpStatus: null, progressPercent: 100, progressStage: "Chip Terdeteksi" });
+      playSuccess();
+      appendLog(`Terdeteksi ${res.chips.length} kandidat chip. Aktif: ${res.selected} (${res.chip_info.voltage})`);
+      showToast(`Chip terdeteksi: ${res.selected}`, "info");
+    } catch (err) {
+      setState({ chips: [], selectedChip: "", chipInfo: null, wpStatus: null });
+      throw err;
+    }
+  });
+
+  onClick("btn-read", () => execHw("read", async () => {
+    const passes = getState().readPasses;
+    const summary = await runTask(`Read Chip (${passes}x)`, () => invokeCmd("read_bios", { passes }));
+    if (!summary) return;
+    playSuccess();
+    appendLog(`Read ${passes}x selesai: ${summary.size_bytes} B, MD5 ${summary.md5}`);
+    showToast(`Read ${passes}x sukses (${fmtSize(summary.size_bytes)})`, "info");
+    await onBufferUpdated(summary);
+  }));
+
+  for (const [id, action, label, cmd, showDur] of SIMPLE_HW_OPS) {
+    onClick(id, () => execHw(action, async () => {
+      const res = await runTask(label, () => invokeCmd(cmd));
+      if (!res) return;
+      playSuccess();
+      showToast(showDur ? `${res.message} (${(res.duration_ms / 1000).toFixed(1)}s)` : res.message, "info");
+    }));
+  }
+
+  for (const [id, action, label, cmd] of [["btn-wp-check", "check_wp", "Cek Write-Protect", "check_wp"], ["btn-wp-disable", "disable_wp", "Buka Write-Protect", "disable_wp"]]) {
+    onClick(id, () => execHw(action, async () => {
+      const wp = await runTask(label, () => invokeCmd(cmd));
+      if (!wp) return;
+      setState({ wpStatus: wp, progressPercent: 100, progressStage: `WP: ${wp.mode}` });
+      if (action === "disable_wp") playSuccess();
+      appendLog(`Write-Protect: mode=${wp.mode}, range=${wp.range}`);
+      showToast(`Status WP: ${wp.mode}`, wp.enabled ? "warn" : "info");
+    }));
+  }
+
+  onClick("btn-load", async () => {
+    const path = await openFileDialog({ title: "Muat File BIOS (.bin / .rom)" });
+    if (!path) return;
+    const summary = await invokeCmd("load_file", { path });
+    playSuccess();
+    appendLog(`File dimuat: ${summary.source_name} (${summary.size_bytes} B, MD5 ${summary.md5})`);
+    showToast(`File dimuat: ${summary.source_name}`, "info");
+    await onBufferUpdated(summary);
+  });
+
+  onClick("btn-compare", async () => {
+    const path = await openFileDialog({ title: "Pilih File Pembanding (.bin)" });
+    if (!path) return;
+    const res = await invokeCmd("compare_file", { path });
+    setState({ compareResult: res });
+    appendLog(`Compare: ${res.message}`);
+    showToast(res.identical ? "File 100% IDENTIK" : `Ditemukan ${res.diff_count} byte beda`, res.identical ? "info" : "warn");
+    await loadHexPage(res.first_offset !== null ? Math.floor(res.first_offset / 16) * 16 : 0, showBsod);
+  });
+
+  onClick("btn-clear-diff", async () => {
+    await invokeCmd("clear_diff");
+    setState({ compareResult: null });
+    await loadHexPage(getState().hexOffset, showBsod);
+  });
+
+  onClick("btn-log-save", async () => {
+    const content = getState().logs.join("\n") || "(log kosong)";
+    const path = await saveFileDialog({ title: "Simpan Log Operasi", defaultPath: "bios_flasher_session.log", filters: [{ name: "Log", extensions: ["log", "txt"] }] });
+    if (!path) return;
+    await invokeCmd("save_diagnostic_log", { path, content });
+    showToast("Log sesi tersimpan", "info");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      setState({ activeTab: "hex" });
+      byId("hex-search-input")?.focus();
+    }
+  });
+}
+
+async function pollUsb() {
+  try {
+    const ok = await invokeCmd("check_usb");
+    if (ok !== getState().usbConnected) setState({ usbConnected: ok });
+  } catch { /* ignore outside Tauri */ }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  mountStaticIcons();
+  subscribe(renderAll);
+  initHexView(showBsod);
+  initModals({ onBufferUpdated, runTask });
+  bindEvents();
+  renderAll(getState());
+  if (window.__TAURI__?.event?.listen) {
+    await listenEvent("operation-progress", (p) => setState({ progressPercent: p.percent, progressStage: p.stage }));
+    await listenEvent("operation-log", (p) => appendLog(p.message));
+    await pollUsb();
+    setInterval(pollUsb, 3000);
   }
 });
