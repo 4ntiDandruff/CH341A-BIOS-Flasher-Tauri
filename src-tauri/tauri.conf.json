@@ -1,32 +1,40 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "BIOS Flasher Professional",
-  "version": "2.2.7",
+  "version": "3.0.0",
   "identifier": "com.megapass.bios-flasher",
   "build": {
-    "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
-    "frontendDist": "../dist"
+    "beforeDevCommand": {
+      "script": "./scripts/build-css.sh",
+      "cwd": ".."
+    },
+    "beforeBuildCommand": {
+      "script": "./scripts/build-css.sh",
+      "cwd": ".."
+    },
+    "frontendDist": "../frontend"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
-        "title": "\ud83d\udd27 BIOS Flasher - By Megapass Sidoarjo v2.2.7",
-        "width": 1100,
+        "title": "BIOS Flasher Professional v3.0 - Megapass Sidoarjo",
+        "width": 1200,
         "height": 800,
+        "minWidth": 960,
+        "minHeight": 640,
         "resizable": true,
         "center": true,
         "fullscreen": false
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'"
     }
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["deb", "appimage"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -35,7 +43,7 @@
       "icons/icon.ico"
     ],
     "resources": [
-      "chips.json",
+      "resources/chips.json",
       "resources/me_cleaner.py"
     ]
   }

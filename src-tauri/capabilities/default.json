@@ -1,16 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for the main window",
+  "description": "Capability minimal untuk window utama BIOS Flasher",
   "windows": ["main"],
   "permissions": [
     "core:default",
-    "opener:default",
+    "core:event:default",
     "dialog:default",
     "dialog:allow-open",
     "dialog:allow-save",
-    "dialog:allow-message",
     "dialog:allow-ask",
-    "dialog:allow-confirm"
+    "dialog:allow-message"
   ]
 }

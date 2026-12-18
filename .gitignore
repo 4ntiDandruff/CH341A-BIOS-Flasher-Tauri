@@ -1,29 +1,16 @@
-# Node.js dependencies
-node_modules/
-dist/
-dist-ssr/
-*.local
-
 # Rust/Tauri build artifacts
 src-tauri/target/
-Cargo.lock
 
-# Logs
-logs/
+# Generated CSS bundle can stay tracked or rebuilt; ignore temp logs & dumps
+*.bin
+*.rom
 *.log
-npm-debug.log*
+__pycache__/
+*.pyc
 
-# IDE/Editor files
+# Editor / OS
 .vscode/
 .idea/
 .DS_Store
 *.swp
 *.swo
-
-# Temporary files
-*.bin
-*.rom
-!chips.json
-!PLAN.md
-!README.md
-!CHANGELOG.md
