@@ -1,132 +1,93 @@
-# ⚡ BIOS Flasher Professional Edition v2.2.7
-### 🔧 *The Ultimate SPI Flasher Tool for Megapass Sidoarjo*
+# BIOS Flasher Professional v3.0
 
-[![Tauri](https://img.shields.io/badge/Framework-Tauri%20v2-blue?logo=tauri)](https://tauri.app/)
-[![React](https://img.shields.io/badge/Frontend-React%20%2B%20Tailwind-61dafb?logo=react)](https://react.dev/)
-[![Rust](https://img.shields.io/badge/Backend-Rust-red?logo=rust)](https://www.rust-lang.org/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+Aplikasi desktop native Linux untuk membaca, memverifikasi, membandingkan, memodifikasi, dan memprogram chip BIOS/EEPROM SPI memakai programmer CH341A USB SPI (`1a86:5512`) dan `flashrom` di meja servis Megapass Intra Solusindo, Sidoarjo.
 
-Aplikasi GUI modern, super cepat, dan ringan berbasis **Tauri v2 (Rust Backend & React Frontend)** untuk mengontrol **flashrom** menggunakan programmer **CH341A USB SPI**. Didesain khusus untuk memenuhi kebutuhan *daily workflow* teknisi handphone, laptop, dan komputer profesional di **Megapass Sidoarjo**.
+Versi 3.0 dibangun ulang dari nol tanpa Node.js atau `node_modules` untuk memangkas ukuran dependensi, menjaga RAM idle tetap ringan, dan memusatkan buffer firmware di memori Rust.
 
----
+## Topologi Sistem
 
-## 🚀 Fitur Unggulan
-
-1.  **🔍 Auto-Detect Chip (1-Click):** Mendeteksi IC EEPROM SPI secara instan beserta informasi voltage (1.8V / 3.3V) dan tipe package.
-2.  **📖 Fast Read & Buffer Analytics:** Membaca firmware BIOS ke buffer memori RAM dengan analisis persentase data terpakai (non-FF bytes).
-3.  **📟 Smart DMI & License Auto-Extractor (Offline):** Ekstraksi Windows Product Key (MSDM), Serial Number (S/N), Dell Service Tag, dan HP Board ID (BID) secara otomatis dilengkapi tombol copy clipboard 📋.
-4.  **💉 DMI Injector (Identity Merger):** Memindahkan data DMI asli (Serial/Windows Key) dari BIOS lama (korup) ke BIOS baru (Clean) secara aman dan instan dengan 1 klik sebelum di-flash.
-5.  **🧹 Intel ME Region Cleaner & Detector:** Deteksi otomatis region Intel ME (Management Engine) dan pembersihan status initialization (Dirty -> Clean Unconfigured State) untuk mengatasi problem laptop *late display / restart 30 menit*.
-6.  **📊 Side-by-Side Hex Diff Viewer:** Fitur pembanding dua file biner BIOS secara byte-per-byte dengan penandaan (highlight) visual bintang merah `*XX*` di Hex Viewer untuk byte yang memiliki perbedaan.
-7.  **🚨 BSOD Red Alert Diagnostic Boundary:** Menangkap crash/error sistem di level hardware/software dan menyajikan data error terstruktur (Kode Error, File Source, Line, & Context) untuk memudahkan perbaikan instan oleh AI tanpa halusinasi.
-8.  **⚡ Instant Mode:** Pipeline otomatisasi sekali jalan: Erase → Write → Verify.
-9.  **🟢 Live USB Pulse Indicator:** Indikator pendeteksi status koneksi hardware programmer CH341A secara real-time.
-10. **🛡️ Pre-flight Gate:** Cek USB + chip + buffer + alert 1.8V sebelum Write/Erase/Instant Mode.
-11. **🔊 Chime & Alert Sound:** Web Audio API untuk nada status (Chime sukses, Buzz gagal).
-
----
-
-## 📦 Dokumentasi Dependencies
-
-### A. System Level (Linux OS)
-*   **`flashrom` (v1.6.0+):** Utility backend utama untuk interaksi chip SPI Flash.
-*   **`lsusb`:** Utilitas sistem untuk deteksi koneksi USB programmer.
-*   **`WebKit2GTK`:** Engine rendering browser bawaan Linux untuk GUI Tauri.
-
-### B. Backend Level (Rust / Cargo)
-*   **`tauri` (v2.x):** Framework inti integrasi desktop dan security sandbox.
-*   **`tauri-plugin-dialog` & `tauri-plugin-opener`:** Plugin dialog buka/simpan file native OS + pembuka URL/file eksternal. (Plugin `fs` dilepas sejak v2.2.5 — semua IO file lewat command Rust internal demi keamanan.)
-*   **`regex`:** Engine pencarian pola teks berkecepatan tinggi untuk ekstraksi data DMI.
-*   **`md5`:** Library checksum MD5 untuk validasi file backup.
-*   **`serde` & `serde_json`:** Library serialisasi data pertukaran format JSON antara Rust & React.
-
-### C. Frontend Level (React / Node.js)
-*   **`React` & `Vite`:** React library dan build tool super cepat.
-*   **`Tailwind CSS v4` & `daisyUI v5`:** Framework styling bertema gelap (*Dark Mode default*).
-
----
-
-## ⚙️ Cara Kerja Logika & Alur Data (Logic Workflow)
-
-Aplikasi ini menggunakan pola komunikasi **IPC (Inter-Process Communication)** asinkron antara Frontend dan Backend:
-
-```
-+------------------+    IPC (Invoke)     +--------------------+
-|  React Frontend  | ------------------> |    Tauri Backend   |
-|     (UI-UX)      | <------------------ |  (Rust Executable) |
-+------------------+    Event (Emit)     +--------------------+
-         |                                         |
-         v (Web Audio API)                         v (Command Line wrapper)
-     Sound Out                                 flashrom / lsusb
+```text
+[ WebKit2GTK Frontend: HTML5 + Vanilla ESM + Tailwind v4 CSS ]
+       | window.__TAURI__.core.invoke / event.listen / dialog
+       v
+[ Tauri v2 IPC Gateway (Strict CSP + Minimal Capabilities) ]
+       |
+       +--> [ Managed AppState (Mutex<BufferState> + AtomicBool busy) ]
+       |      - Buffer RAM (<= 64 MiB), MD5, saved_backup, dirty, ChipInfo
+       |      - Virtual Hex Page (4 KB), Cache DMI/ME, Diff HashSet
+       |
+       +--> [ Worker Thread + RAII HardwareLock + TempFile 0600 ]
+              +--> flashrom (-p ch341a_spi) -> dual-stream + Safe Read + WP
+              +--> lsusb (1a86:5512)        -> live USB poll (3 detik)
+              +--> python3 me_cleaner.py    -> ME Strip / Soft-Disable (-S)
 ```
 
-### A. Alur Kerja Deteksi & Pembacaan Chip (Detect & Read)
-1. User memicu aksi **Detect** / **Read** di frontend React.
-2. React memanggil fungsi Tauri IPC: `invoke("detect_chip")` atau `invoke("read_bios")`.
-3. Di Rust backend, thread baru dibuat (`std::thread::spawn`) agar proses panjang `flashrom` tidak membekukan (freeze) GUI.
-4. Rust menjalankan proses CLI `flashrom` di background dan menyaring output progress (`\d+%`) menggunakan regex untuk dipancarkan (*emit*) kembali ke React guna memperbarui progress bar di UI secara real-time.
-5. Selesai proses, biner BIOS dibaca ke array byte (`Vec<u8>`) di RAM dan dikirim ke React.
+## Fitur Inti v3.0
 
-### B. Logika Ekstraksi DMI & Windows Key (DMI Parser)
-Saat file BIOS selesai dimuat ke RAM, fungsi `extract_dmi_and_key` memproses data mentah biner:
-1.  **Pencarian Windows Key:** Memindai buffer biner untuk mencari header string `MSDM` (Microsoft Data Table) via `.windows(4).position(...)`. Jika ketemu, data 120-byte setelahnya diekstraksi menggunakan regex lisensi 25-digit.
-2.  **Identifikasi Brand & Model:** Mengonversi data biner ke string ASCII bersih dengan kompresi spasi ganda. Mencari signature produsen (`ASUS`, `LENOVO`, `DELL`, `HP`, `ACER`).
-3.  **HP & Dell Fallback:** Menggunakan regex pola khusus untuk mencari HP Serial Number (10 digit diawali `5CG/5CD/etc.`), HP Board ID (BID), dan Dell Service Tag (7 digit alfanumerik).
+- **Deteksi USB & Chip 1-Klik**: Polling live `lsusb` (`1a86:5512`), parser `flashrom` multi-match, database 374 IC SPI sinkron `flashrom v1.6.0`, perbaikan label `W25Q128JV-IM` (`3.3V`), serta heuristik otomatis seri `1.8V`.
+- **Safe Read Multi-Pass (`1x | 2x | 3x`)**: Pembacaan chip berulang dalam satu `HardwareLock` atomik dengan verifikasi MD5 identik agar pembacaan klip goyang langsung ditolak sebelum menimpa buffer.
+- **Write-Protect Control**: Pemeriksaan (`--wp-status`) dan pembukaan (`--wp-disable`) register status SPI untuk chip laptop OEM yang terkunci tulis.
+- **Instant Mode Atomik**: Pipeline `Erase -> Write -> Verify` dalam satu kunci hardware dengan progress real-time dual-stream `stdout` + `stderr`.
+- **Virtual Hex Viewer 4 KB & Diff**: Paging 4 KB dari Rust (tanpa kirim array penuh ke JS), pencarian Hex/ASCII berlanjut (`Ctrl+F`), lompat ke data non-FF pertama, serta pembanding biner byte-per-byte (`*XX*`).
+- **Smart DMI & Injector**: Ekstraksi Windows OEM Key (MSDM biner anti-skew), Serial Number, Board ID, Dell Service Tag, editor inline anti-overflow (hanya aktif jika offset unik 1x), dan 3-anchor DMI Injector.
+- **Intel ME / CSME Workbench**: Parser IFD dinamis (`FLVALSIG`, `FRBA`, `FREG2`, `$FPT`), pembersihan via `me_cleaner.py` mode Strip dan Soft-Disable (`-S`), serta Extract dan Replace Donor ME Region untuk CSME modern.
+- **Pre-Flight Gate & Backup Guard**: Konfirmasi voltase non-3.3V, cek ukuran dump vs kapasitas chip, Backup Guard menyeluruh (Write, Erase, Instant Mode), dan modal diagnostik BSOD dengan ekspor `.log`.
 
-### C. Logika Smart Hex Viewer (Auto-Skip 0xFF)
-*   **Cara kerja:** Fungsi `formatHex` di `App.jsx` memindai buffer. Jika area depan berisi data kosong (`0xFF` / `0x00`) beruntun melampaui `64KB`, viewer otomatis melompati area kosong tersebut (*auto-skip*) dan langsung menampilkan baris awal data pertama.
+## Tech Stack
 
----
+- **Backend & Packaging**: Rust (Edition 2021), Tauri v2 (`tauri`, `tauri-plugin-dialog`), `serde`, `serde_json`, `md-5`, `regex`. Build via `cargo-tauri` ke `.deb` dan `.AppImage`.
+- **Frontend**: Semantic HTML5, `<dialog>`, `<progress>`, Vanilla ES Modules (`withGlobalTauri: true`), Tailwind CSS v4 Standalone CLI (`--minify`), inline SVG solid 24x24, tema gelap 100% Borderless Solid Matte OLED.
+- **Dependensi OS Linux**: `flashrom` (`>= 1.6.0`), `lsusb`, `python3` (untuk `me_cleaner.py`), WebKit2GTK 4.1, dan aturan udev `/etc/udev/rules.d/40-ch341a.rules`.
 
-## 🔧 Instalasi & Setup
+## Struktur Proyek
 
-### 1. Konfigurasi Udev Rules (Akses Non-Sudo)
-Agar aplikasi dapat mendeteksi USB Programmer tanpa akses `root`/`sudo`:
+```text
+CH341A-programer/
+├── blueprint.md
+├── LICENSE / README.md / CHANGELOG.md
+├── docs/
+│   ├── SOP-MEJA-BIOS-FLASHER.md
+│   └── SOP-MEJA-BIOS-FLASHER.html
+├── scripts/
+│   ├── build-css.sh
+│   └── check.sh
+├── frontend/
+│   ├── index.html
+│   ├── css/ (input.css, app.css)
+│   └── js/  (10 modul Vanilla ESM)
+└── src-tauri/
+    ├── Cargo.toml / Cargo.lock / tauri.conf.json
+    ├── capabilities/default.json
+    ├── resources/ (chips.json, me_cleaner.py)
+    └── src/ (10 modul Rust + tests/)
+```
+
+## Setup Akses USB Non-Root (Linux)
+
 ```bash
-echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="1a86", ATTR{idProduct}=="5512", MODE="0666"' | sudo tee /etc/udev/rules.d/40-ch341a.rules
+echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="1a86", ATTR{idProduct}=="5512", MODE="0666", GROUP="plugdev"' \
+  | sudo tee /etc/udev/rules.d/40-ch341a.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
-### 2. Clone & Install Dependencies
+## Verifikasi & Build (Zero Node.js)
+
 ```bash
-git clone https://github.com/4ntiDandruff/CH341A-BIOS-Flasher-Tauri.git
-cd CH341A-BIOS-Flasher-Tauri
-npm install
-export PATH="$HOME/.cargo/bin:$PATH"  # jika cargo: command not found
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+
+# Jalankan gate otomatis (Tailwind CLI, JSON/Python check, batas baris, Clippy, Cargo Test, OPSEC)
+./scripts/check.sh
+
+# Build paket produksi (.deb dan .AppImage)
+cargo tauri build
 ```
 
-### 3. Mode Development (Debug)
-```bash
-npm run tauri dev
-```
+Lihat panduan operasional meja servis pada [SOP Meja BIOS Flasher](docs/SOP-MEJA-BIOS-FLASHER.md).
 
-### 4. Build Native Binary (Release Produksi)
-Kompilasi ke aplikasi native standalone (.AppImage, .deb):
-```bash
-npm run tauri build
-```
-Hasil build dapat ditemukan di:
-- **Binary:** `src-tauri/target/release/bios-flasher`
-- **Installer .deb:** `src-tauri/target/release/bundle/deb/BIOS Flasher Professional_2.2.7_amd64.deb`
-- **AppImage:** `src-tauri/target/release/bundle/appimage/`
+## Lisensi & Atribusi
 
-Install .deb:
-```bash
-sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_2.2.7_amd64.deb"
-```
-
----
-
-
----
-
-## 📜 Riwayat Versi
-Semua perubahan tercatat di [`CHANGELOG.md`](CHANGELOG.md). Rilis stabil terkini: **v2.2.7** (hardening keamanan: temp file `/tmp` mode 0600 + auto-cleanup anti-panic, validasi anchor `_DMI_`).
-
-## 📋 SOP Meja Servis
-
-- Markdown: [`docs/SOP-MEJA-BIOS-FLASHER.md`](docs/SOP-MEJA-BIOS-FLASHER.md)
-- Print A4 (1 halaman): buka [`docs/SOP-MEJA-BIOS-FLASHER.html`](docs/SOP-MEJA-BIOS-FLASHER.html) → Ctrl+P
-
-## ℹ️ Tentang Megapass Sidoarjo
-**Megapass Sidoarjo** adalah pusat servis handphone, laptop, dan komputer terpercaya di Sidoarjo, Jawa Timur. Kami melayani perbaikan motherboard tingkat lanjut, pemrograman firmware BIOS, dan optimasi hardware.
+- Kode aplikasi ini dilisensikan di bawah **MIT License** (c) Hizam Nahari / Megapass Intra Solusindo. Lihat [LICENSE](LICENSE).
+- **Atribusi Pihak Ketiga**:
+  - `src-tauri/resources/me_cleaner.py`: proyek upstream **me_cleaner** oleh Nicola Corna (GPL-3.0).
+  - **flashrom**: utilitas pemrograman flash open-source (GPL-2.0), dipanggil sebagai proses eksternal OS.
+- **Klausul Nominative Fair Use**: Nama merek perangkat dan chip (Intel, Winbond, GigaDevice, Macronix, Dell, HP, Lenovo, ASUS, Windows, dll.) disebutkan murni untuk identifikasi kompatibilitas perangkat keras tanpa afiliasi atau dukungan resmi dari pemegang merek terkait.
