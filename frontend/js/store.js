@@ -49,7 +49,7 @@ const initialState = {
   lastSearchQuery: "",
   lastSearchOffset: null,
   progressPercent: 0,
-  progressStage: "Siap (0%)",
+  progressStage: "Siap",
   logs: [],
   toast: null,
 };

@@ -1,12 +1,21 @@
 # Rust/Tauri build artifacts
 src-tauri/target/
 
-# Generated CSS bundle can stay tracked or rebuilt; ignore temp logs & dumps
+# Dumps, logs, and Python cache
 *.bin
 *.rom
 *.log
 __pycache__/
 *.pyc
+
+# OPSEC secrets guard
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.session
+*.session-journal
 
 # Editor / OS
 .vscode/

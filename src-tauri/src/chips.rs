@@ -56,8 +56,22 @@ pub fn is_heuristic_1v8(chip_name: &str) -> bool {
 }
 
 pub fn validate_chip_name(raw: &str) -> Result<String, DiagnosticError> {
+    if raw.bytes().any(|b| b.is_ascii_control()) {
+        return Err(diagnose_err!(
+            "ERR_CHIP_EMPTY_0x105",
+            "Nama chip mengandung karakter kontrol terlarang",
+            format!("chip: {:?}", raw)
+        ));
+    }
     let trimmed = raw.trim();
-    if trimmed.is_empty() || trimmed.starts_with('-') || trimmed.len() > 128 {
+    if trimmed.is_empty()
+        || trimmed.starts_with('-')
+        || trimmed.starts_with('.')
+        || trimmed.starts_with('/')
+        || trimmed.contains("../")
+        || trimmed.contains("/..")
+        || trimmed.len() > 128
+    {
         return Err(diagnose_err!(
             "ERR_CHIP_EMPTY_0x105",
             "Nama chip kosong atau tidak valid - lakukan Detect Chip terlebih dahulu",

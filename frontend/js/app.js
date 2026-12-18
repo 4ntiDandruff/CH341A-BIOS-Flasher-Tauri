@@ -31,7 +31,7 @@ function fmtSize(bytes) {
 async function runTask(label, fn) {
   if (getState().busy) return null;
   setState({ busy: true, progressPercent: 0, progressStage: `${label}...` });
-  try { return await fn(); } finally { setState({ busy: false }); }
+  try { const r = await fn(); setState({ progressPercent: 100, progressStage: `${label} selesai` }); return r; } finally { setState({ busy: false }); }
 }
 
 async function doBackupNow() {
@@ -47,7 +47,7 @@ async function doBackupNow() {
   setState({ summary: await invokeCmd("get_buffer_summary") });
   playSuccess();
   appendLog(`Backup tersimpan: ${res.path} (${res.size_bytes} B, MD5 ${res.md5})`);
-  showToast(`Backup tersimpan (MD5 ${res.md5.slice(0, 10)})`, "info");
+  showToast(`Backup tersimpan (MD5 ${(res.md5 || "").slice(0, 10)})`, "info");
   return true;
 }
 
@@ -151,7 +151,7 @@ function renderAll(st) {
   if (toast) {
     toast.classList.toggle("hidden", !st.toast);
     if (st.toast) {
-      toast.className = `fixed bottom-4 right-4 z-50 px-4 py-3 rounded-[12px] text-xs font-medium ${st.toast.tone === "warn" ? "bg-warn-bg text-warn-ink" : "bg-hover text-ink"}`;
+      toast.className = `fixed bottom-16 right-4 z-50 pointer-events-none px-4 py-3 rounded-[12px] text-xs font-medium ${st.toast.tone === "warn" ? "bg-warn-bg text-warn-ink" : "bg-hover text-ink"}`;
       toast.textContent = st.toast.message;
     }
   }
