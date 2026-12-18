@@ -2,6 +2,30 @@
 
 Semua catatan perubahan penting pada proyek **BIOS Flasher** milik Megapass Sidoarjo akan dicatat di file ini secara berkala.
 
+## [3.0.0] - 2026-12-19
+
+### Added
+- Database `src-tauri/resources/chips.json` diperluas menjadi 374 IC SPI sinkron dengan `flashrom v1.6.0`, lengkap dengan heuristik otomatis deteksi chip `1.8V` yang belum terdaftar.
+- Fitur **Safe Read Multi-Pass** (`read_bios(passes)` `1x | 2x | 3x`) dengan verifikasi MD5 identik dalam satu `HardwareLock` atomik.
+- Kontrol **Write-Protect** (`check_wp` dan `disable_wp`) untuk membaca dan membuka bit proteksi register status SPI (`--wp-status` / `--wp-disable`).
+- Upgrade modul **Intel ME / CSME**: parser IFD dinamis (`FLVALSIG` `0x10`/`0x00`, `FRBA`, `FREG2`), deteksi platform (`Intel IFD` / `Intel ME (No IFD)` / `Non-Intel / Unknown`), mode `me_cleaner.py` Soft-Disable (`-S`), serta fitur **Extract ME Region** dan **Replace Donor ME Region** (validasi `$FPT`, anti-full-BIOS donor, padding `0xFF`).
+- Virtual Hex Viewer paging 4 KB (`get_hex_page`) dengan pencarian berlanjut Hex/ASCII (`search_hex` + shortcut `Ctrl+F`) dan penanda diff `*XX*`.
+- Pipeline atomik `instant_flash` (`Erase -> Write -> Verify`) dalam satu `HardwareLock` Rust dan skrip gate otomatis `./scripts/check.sh`.
+
+### Changed
+- Arsitektur dirombak clean-room menjadi Tauri v2 Rust modular (`<300` baris/file) + Vanilla ES Modules (`store.js` satu arah `setState`) + Tailwind CSS v4 Standalone CLI (`--minify`).
+- Buffer firmware (hingga 64 MiB) dipindahkan penuh ke Rust `AppState` agar IPC hanya mengirim ringkasan metadata dan halaman hex 4 KB.
+- Antarmuka dirombak ke tema gelap 100% Borderless Solid Matte OLED dengan radius konsentris, ikon SVG solid 24x24, target klik `>=44x44px`, dan native `<dialog>`/`<progress>`.
+- CSP Tauri v2 dikunci ketat (`default-src 'self'; script-src 'self'; ...`) dengan capabilities minimal.
+- Backup Guard diperluas mencakup `Write`, `Erase`, dan `Instant Mode` serta melacak status `dirty` pasca-edit DMI/ME.
+
+### Fixed
+- Perbaikan klasifikasi voltase `W25Q128JV-IM` dari `1.8V` menjadi `3.3V` dan pemisahan entri campuran `W25Q512JV` (`3.3V`) vs `W25Q512NW-IM` (`1.8V`).
+- Perbaikan celah legacy: `Write` tidak lagi melewati Backup Guard, judul dialog size mismatch diperbaiki menjadi `"Ukuran Tidak Cocok"`, `Detect Chip` 1-klik langsung dan reset pilihan chip saat gagal, serta pelaporan `file:line` Rust aktual pada modal diagnostik BSOD.
+
+### Removed
+- Seluruh dependensi Node.js, `node_modules/` (119 MB), React 19, Vite 7, daisyUI v5, `package*.json`, `tauri-plugin-opener`, aset scaffold, duplikat root `chips.json` & `me_cleaner.py`, serta mode palsu ME `flag`.
+
 ## [2.2.7] - 2026-08-07
 ### Fixed — Audit ronde 7 (3 temuan MEDIUM dari audit independen Opus)
 - **[M1] Dialog konfirmasi pakai `window.confirm()` (browser API):** Semua 8 dialog konfirmasi kritis (voltase 1.8V, Write, Erase, double-confirm Erase, Instant Mode, backup warning, size mismatch) diganti dari `window.confirm()` ke `await ask()` dari `@tauri-apps/plugin-dialog`. Dialog native OS — behavior konsisten di semua webview, tidak bisa ditutup tanpa jawaban eksplisit (Yes/No).

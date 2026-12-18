@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIOS Flasher Professional v3.0 - Megapass Sidoarjo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%232F81F7%27/%3E%3Cpath fill=%27%23F5F5F7%27 d=%27M7 6h5.5a3.5 3.5 0 0 1 2 6.3A3.7 3.7 0 0 1 13 19H7V6Zm2.5 5H12a1.2 1.2 0 1 0 0-2.4H9.5V11Zm0 5.6H12.8a1.4 1.4 0 1 0 0-2.8H9.5v2.8Z%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body class="bg-canvas text-ink antialiased h-screen flex flex-col overflow-hidden select-none">
+  <header class="bg-bar px-4 py-2 flex items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <span id="brand-icon" class="text-accent shrink-0" aria-hidden="true"></span>
+      <div class="min-w-0">
+        <h1 class="text-[15px] font-semibold text-ink tracking-tight truncate">BIOS Flasher Professional v3.0</h1>
+        <p class="text-xs text-subtle truncate">Meja Servis CH341A SPI - Megapass Sidoarjo</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div id="usb-badge" class="min-h-[36px] px-3 rounded-[8px] bg-bad-bg text-bad-ink text-xs font-medium flex items-center gap-2">
+        <span id="usb-icon" aria-hidden="true"></span>
+        <span id="usb-label">CH341A Terputus</span>
+      </div>
+
+      <div id="chip-bar" class="flex items-center gap-2 bg-surface rounded-[12px] p-1">
+        <select id="chip-select" aria-label="Pilih Chip SPI" class="min-h-[36px] max-w-[230px] px-2.5 rounded-[8px] bg-elevated text-ink font-mono text-xs cursor-pointer">
+          <option value="">Belum ada chip terdeteksi</option>
+        </select>
+        <span id="voltage-badge" class="min-h-[36px] px-2.5 rounded-[8px] bg-elevated text-subtle font-mono text-xs flex items-center">N/A</span>
+      </div>
+
+      <button id="btn-changelog" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-muted hover:text-ink text-xs font-medium cursor-pointer transition-colors">Rilis</button>
+      <button id="btn-about" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-muted hover:text-ink text-xs font-medium cursor-pointer transition-colors">Tentang</button>
+    </div>
+  </header>
+
+  <div class="flex-1 flex gap-3 p-3 min-h-0">
+    <aside class="w-[268px] shrink-0 bg-surface rounded-[16px] p-2 flex flex-col gap-2 overflow-y-auto">
+      <p class="px-2 pt-1 text-xs font-semibold uppercase tracking-widest text-subtle">Hardware SPI</p>
+      <button id="btn-detect" type="button" class="w-full min-h-[44px] px-3 rounded-[8px] bg-accent hover:bg-accent-hi text-ink font-semibold text-sm flex items-center gap-2.5 cursor-pointer transition-colors">
+        <span data-icon="chip" aria-hidden="true"></span><span>Detect Chip</span>
+      </button>
+
+      <div class="bg-elevated rounded-[12px] p-1 flex flex-col gap-1">
+        <div class="grid grid-cols-3 gap-1" role="group" aria-label="Safe Read Passes">
+          <button type="button" data-passes="1" class="pass-btn min-h-[36px] rounded-[8px] bg-accent text-ink text-xs font-semibold font-mono cursor-pointer transition-colors">1x</button>
+          <button type="button" data-passes="2" class="pass-btn min-h-[36px] rounded-[8px] bg-surface hover:bg-hover text-muted text-xs font-semibold font-mono cursor-pointer transition-colors">2x</button>
+          <button type="button" data-passes="3" class="pass-btn min-h-[36px] rounded-[8px] bg-surface hover:bg-hover text-muted text-xs font-semibold font-mono cursor-pointer transition-colors">3x</button>
+        </div>
+        <button id="btn-read" type="button" class="w-full min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer transition-colors">
+          <span data-icon="read" aria-hidden="true"></span><span id="btn-read-label">Read Chip (1x)</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="btn-write" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2 cursor-pointer transition-colors">
+          <span data-icon="write" aria-hidden="true"></span><span>Write</span>
+        </button>
+        <button id="btn-verify" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2 cursor-pointer transition-colors">
+          <span data-icon="verify" aria-hidden="true"></span><span>Verify</span>
+        </button>
+        <button id="btn-erase" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-bad-bg hover:bg-danger text-bad-ink hover:text-ink text-sm font-medium flex items-center gap-2 cursor-pointer transition-colors">
+          <span data-icon="erase" aria-hidden="true"></span><span>Erase</span>
+        </button>
+        <button id="btn-blank" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2 cursor-pointer transition-colors">
+          <span data-icon="blank" aria-hidden="true"></span><span>Blank</span>
+        </button>
+      </div>
+
+      <button id="btn-instant" type="button" class="w-full min-h-[44px] px-3 rounded-[8px] bg-warn-bg hover:bg-warn text-warn-ink hover:text-canvas text-sm font-semibold flex items-center gap-2.5 cursor-pointer transition-colors">
+        <span data-icon="bolt" aria-hidden="true"></span><span>Instant Mode (E-W-V)</span>
+      </button>
+
+      <p class="px-2 pt-2 text-xs font-semibold uppercase tracking-widest text-subtle">Write-Protect &amp; File</p>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="btn-wp-check" type="button" class="min-h-[44px] px-2.5 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+          <span data-icon="lock" aria-hidden="true"></span><span>Cek WP</span>
+        </button>
+        <button id="btn-wp-disable" type="button" class="min-h-[44px] px-2.5 rounded-[8px] bg-elevated hover:bg-hover text-warn-ink text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+          <span data-icon="unlock" aria-hidden="true"></span><span>Buka WP</span>
+        </button>
+      </div>
+
+      <button id="btn-load" type="button" class="w-full min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer transition-colors">
+        <span data-icon="folder" aria-hidden="true"></span><span>Load File (.bin)</span>
+      </button>
+      <button id="btn-backup" type="button" class="w-full min-h-[44px] px-3 rounded-[8px] bg-good-bg hover:bg-success text-good-ink hover:text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer transition-colors">
+        <span data-icon="save" aria-hidden="true"></span><span>Backup BIOS</span>
+      </button>
+      <div class="flex gap-1.5">
+        <button id="btn-compare" type="button" class="flex-1 min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2 cursor-pointer transition-colors">
+          <span data-icon="diff" aria-hidden="true"></span><span>Compare / Diff</span>
+        </button>
+        <button id="btn-clear-diff" type="button" class="hidden min-h-[44px] px-3 rounded-[8px] bg-bad-bg hover:bg-danger text-bad-ink hover:text-ink text-xs font-medium cursor-pointer transition-colors">Reset</button>
+      </div>
+
+      <p class="px-2 pt-2 text-xs font-semibold uppercase tracking-widest text-subtle">Alat Firmware</p>
+      <button id="btn-open-injector" type="button" class="w-full min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer transition-colors">
+        <span data-icon="wrench" aria-hidden="true"></span><span>DMI Injector</span>
+      </button>
+      <button id="btn-open-me" type="button" class="w-full min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer transition-colors">
+        <span data-icon="cpu" aria-hidden="true"></span><span>Intel ME Clean</span>
+      </button>
+    </aside>
+
+    <main class="flex-1 min-w-0 flex flex-col gap-3 min-h-0">
+      <section class="bg-surface rounded-[16px] p-3 flex flex-col gap-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span id="buf-source" class="font-mono text-ink font-medium">Buffer: Kosong</span>
+            <span id="buf-size" class="font-mono text-muted tabular-nums">0 B</span>
+            <span id="buf-md5" class="font-mono text-subtle tabular-nums">MD5: -</span>
+            <span id="wp-summary" class="hidden font-mono text-xs px-2 py-0.5 rounded-[8px] bg-elevated text-muted"></span>
+          </div>
+          <span id="buf-state-badge" class="px-2.5 py-1 rounded-[8px] bg-elevated text-subtle text-xs font-medium">Siaga</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <progress id="op-progress" max="100" value="0" class="flex-1"></progress>
+          <span id="op-stage" class="text-xs font-mono text-muted tabular-nums shrink-0 min-w-[160px] text-right">Siap (0%)</span>
+        </div>
+        <div id="diff-banner" class="hidden rounded-[8px] bg-elevated px-3 py-2 text-xs font-mono text-ink"></div>
+      </section>
+
+      <nav class="bg-surface rounded-[12px] p-1 inline-flex gap-1 shrink-0 self-start" aria-label="Panel Kerja">
+        <button type="button" data-tab="hex" class="tab-btn min-h-[44px] px-4 rounded-[8px] bg-accent text-ink text-sm font-medium cursor-pointer transition-colors">Hex Viewer</button>
+        <button type="button" data-tab="dmi" class="tab-btn min-h-[44px] px-4 rounded-[8px] bg-transparent hover:bg-hover text-muted text-sm font-medium cursor-pointer transition-colors">Smart DMI</button>
+        <button type="button" data-tab="me" class="tab-btn min-h-[44px] px-4 rounded-[8px] bg-transparent hover:bg-hover text-muted text-sm font-medium cursor-pointer transition-colors">Intel ME</button>
+        <button type="button" data-tab="log" class="tab-btn min-h-[44px] px-4 rounded-[8px] bg-transparent hover:bg-hover text-muted text-sm font-medium cursor-pointer transition-colors">Log Operasi</button>
+      </nav>
+
+      <section id="panel-hex" class="tab-panel flex-1 min-h-0 bg-surface rounded-[16px] p-3 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <input id="hex-search-input" type="search" placeholder="Cari Hex (5A A5 F0 0F) atau ASCII (MSDM) [Ctrl+F]" class="flex-1 min-w-[220px] min-h-[44px] px-3 rounded-[8px] bg-elevated text-ink placeholder:text-subtle font-mono text-xs">
+          <button id="btn-hex-search" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Cari</button>
+          <button id="btn-hex-next" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Berikutnya</button>
+          <button id="btn-jump-data" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-muted hover:text-ink text-xs font-medium cursor-pointer transition-colors">Awal Data</button>
+          <button id="btn-jump-diff" type="button" class="hidden min-h-[44px] px-3 rounded-[8px] bg-warn-bg hover:bg-warn text-warn-ink hover:text-canvas text-xs font-medium cursor-pointer transition-colors">Diff Pertama</button>
+        </div>
+        <div id="hex-container" class="flex-1 min-h-0 overflow-auto rounded-[8px] bg-canvas p-3 font-mono text-xs leading-relaxed select-text tabular-nums">
+          <p class="text-subtle">Belum ada buffer BIOS. Klik Detect Chip + Read atau Load File (.bin).</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 shrink-0 text-xs">
+          <span id="hex-range-info" class="font-mono text-muted tabular-nums">Offset: -</span>
+          <div class="flex items-center gap-2">
+            <button id="btn-hex-prev" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink font-medium cursor-pointer transition-colors">Halaman Sebelum</button>
+            <button id="btn-hex-next-page" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink font-medium cursor-pointer transition-colors">Halaman Berikut</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-dmi" class="tab-panel hidden flex-1 min-h-0 bg-surface rounded-[16px] p-4 overflow-y-auto"></section>
+      <section id="panel-me" class="tab-panel hidden flex-1 min-h-0 bg-surface rounded-[16px] p-4 overflow-y-auto"></section>
+
+      <section id="panel-log" class="tab-panel hidden flex-1 min-h-0 bg-surface rounded-[16px] p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <span class="text-xs font-semibold uppercase tracking-widest text-subtle">Log Real-Time flashrom &amp; Sistem</span>
+          <div class="flex gap-2">
+            <button id="btn-log-save" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Simpan .log</button>
+            <button id="btn-log-clear" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-muted hover:text-ink text-xs font-medium cursor-pointer transition-colors">Bersihkan</button>
+          </div>
+        </div>
+        <pre id="log-output" class="flex-1 min-h-0 overflow-auto rounded-[8px] bg-canvas p-3 font-mono text-xs text-muted whitespace-pre-wrap select-text m-0"></pre>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dlg-bsod" aria-labelledby="dlg-bsod-title" closedby="any">
+    <div class="bg-surface rounded-[16px] p-4 flex flex-col gap-3">
+      <div class="bg-bad-bg rounded-[8px] p-3">
+        <h1 id="dlg-bsod-title" class="text-base font-semibold text-bad-ink">Diagnostik Kesalahan Sistem</h1>
+        <p id="bsod-code" class="text-xs font-mono text-bad-ink mt-1"></p>
+      </div>
+      <p id="bsod-message" class="text-sm text-ink"></p>
+      <p id="bsod-location" class="text-xs font-mono text-subtle"></p>
+      <pre id="bsod-context" class="max-h-[220px] overflow-auto rounded-[8px] bg-canvas p-3 font-mono text-xs text-muted whitespace-pre-wrap select-text m-0"></pre>
+      <div class="flex justify-end gap-2">
+        <button id="btn-bsod-copy" type="button" class="min-h-[44px] px-4 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Salin Laporan</button>
+        <button id="btn-bsod-save" type="button" class="min-h-[44px] px-4 rounded-[8px] bg-accent hover:bg-accent-hi text-ink text-xs font-semibold cursor-pointer transition-colors">Ekspor .log</button>
+        <form method="dialog"><button value="close" autofocus class="min-h-[44px] px-4 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Tutup</button></form>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-injector" aria-labelledby="dlg-inj-title" closedby="any">
+    <div class="bg-surface rounded-[16px] p-4 flex flex-col gap-3">
+      <h1 id="dlg-inj-title" class="text-base font-semibold text-ink">DMI &amp; Windows Key Injector</h1>
+      <p class="text-xs text-muted">Menyalin blok DMI/MSDM 64 KB tervalidasi (3-anchor) dari dump BIOS asli ke firmware baru yang bersih.</p>
+      <div class="flex flex-col gap-2">
+        <button id="btn-pick-old" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-left text-xs font-mono text-ink cursor-pointer transition-colors">1. Pilih BIOS Lama (Sumber DMI): Belum dipilih</button>
+        <button id="btn-pick-new" type="button" class="min-h-[44px] px-3 rounded-[8px] bg-elevated hover:bg-hover text-left text-xs font-mono text-ink cursor-pointer transition-colors">2. Pilih BIOS Baru (Target): Belum dipilih</button>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <form method="dialog"><button value="cancel" autofocus class="min-h-[44px] px-4 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Batal</button></form>
+        <button id="btn-run-inject" type="button" class="min-h-[44px] px-4 rounded-[8px] bg-accent hover:bg-accent-hi text-ink text-xs font-semibold cursor-pointer transition-colors">Gabung ke Buffer</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-me" aria-labelledby="dlg-me-title" closedby="any">
+    <div class="bg-surface rounded-[16px] p-4 flex flex-col gap-3">
+      <h1 id="dlg-me-title" class="text-base font-semibold text-ink">Intel ME Cleaner (me_cleaner.py)</h1>
+      <p class="text-xs text-muted">Pilih metode pembersihan Intel ME. Untuk CSME Gen 9-14+, gunakan fitur Replace Donor ME di tab Intel ME.</p>
+      <div class="flex flex-col gap-2">
+        <label class="flex items-start gap-3 p-3 rounded-[8px] bg-elevated hover:bg-hover cursor-pointer">
+          <input type="radio" name="me-mode" value="python_strip" checked class="mt-1">
+          <span><strong class="block text-sm text-ink">Strip Penuh (Default)</strong><span class="text-xs text-muted">Memangkas modul ME tak esensial via me_cleaner.py.</span></span>
+        </label>
+        <label class="flex items-start gap-3 p-3 rounded-[8px] bg-elevated hover:bg-hover cursor-pointer">
+          <input type="radio" name="me-mode" value="python_soft" class="mt-1">
+          <span><strong class="block text-sm text-ink">Soft Disable (-S)</strong><span class="text-xs text-muted">Set bit HAP/AltMeDisable tanpa memangkas seluruh partisi ME.</span></span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <form method="dialog"><button value="cancel" autofocus class="min-h-[44px] px-4 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Batal</button></form>
+        <button id="btn-run-me-clean" type="button" class="min-h-[44px] px-4 rounded-[8px] bg-accent hover:bg-accent-hi text-ink text-xs font-semibold cursor-pointer transition-colors">Jalankan Clean ME</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-about" aria-labelledby="dlg-about-title" closedby="any">
+    <div class="bg-surface rounded-[16px] p-4 flex flex-col gap-3">
+      <h1 id="dlg-about-title" class="text-base font-semibold text-ink">Tentang BIOS Flasher Professional v3.0</h1>
+      <p class="text-sm text-muted">Aplikasi desktop native Linux zero-bloat untuk pemrograman EEPROM/BIOS SPI menggunakan CH341A dan flashrom di meja servis Megapass Intra Solusindo, Sidoarjo.</p>
+      <div class="rounded-[8px] bg-elevated p-3 text-xs text-muted flex flex-col gap-1">
+        <p class="m-0"><strong class="text-ink">Pengembang:</strong> Hizam Nahari (Megapass Intra Solusindo)</p>
+        <p class="m-0"><strong class="text-ink">Arsitektur:</strong> Tauri v2 Rust + Vanilla ESM + Tailwind v4 CLI (0 Node.js)</p>
+        <p class="m-0"><strong class="text-ink">Atribusi Upstream:</strong> me_cleaner.py (GPLv3, Nicola Corna) dan flashrom (GPLv2)</p>
+      </div>
+      <div class="flex justify-end"><form method="dialog"><button value="close" autofocus class="min-h-[44px] px-4 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Tutup</button></form></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-changelog" aria-labelledby="dlg-cl-title" closedby="any">
+    <div class="bg-surface rounded-[16px] p-4 flex flex-col gap-3">
+      <h1 id="dlg-cl-title" class="text-base font-semibold text-ink">Catatan Rilis v3.0.0</h1>
+      <ul class="text-xs text-muted flex flex-col gap-1.5 pl-4 m-0 list-disc">
+        <li>Arsitektur clean-room tanpa Node.js/React/Vite (0 B node_modules) dengan RAM idle rendah.</li>
+        <li>Kepemilikan buffer 64 MiB di Rust AppState + virtual Hex Viewer 4 KB + Search/Next Ctrl+F.</li>
+        <li>Database 374 IC SPI sinkron flashrom v1.6.0, perbaikan voltase W25Q128JV-IM (3.3V), dan heuristik 1.8V.</li>
+        <li>Safe Read multi-pass (1x/2x/3x) dengan verifikasi MD5 atomik dan Write-Protect Status/Disable.</li>
+        <li>Intel ME IFD/FRBA/FREG2 dinamis, Soft Disable (-S), serta Extract &amp; Replace Donor ME Region.</li>
+        <li>Tema gelap 100% Borderless Solid Matte OLED + Backup Guard menyeluruh termasuk Write.</li>
+      </ul>
+      <div class="flex justify-end"><form method="dialog"><button value="close" autofocus class="min-h-[44px] px-4 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Tutup</button></form></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="hidden fixed bottom-16 right-4 z-50 pointer-events-none px-4 py-3 rounded-[12px] bg-hover text-ink text-xs font-medium" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

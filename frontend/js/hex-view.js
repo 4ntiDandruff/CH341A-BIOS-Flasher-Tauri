@@ -1,0 +1,157 @@
+import { getState, setState, showToast } from "./store.js";
+import { invokeCmd, normalizeError } from "./tauri-api.js";
+
+function esc(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function fmtHex(n) {
+  return `0x${Number(n).toString(16).toUpperCase().padStart(8, "0")}`;
+}
+
+export async function loadHexPage(offset = 0, onError = null) {
+  const st = getState();
+  if (!st.summary.loaded) {
+    setState({ hexPage: null, hexOffset: 0 });
+    return;
+  }
+  const safeOffset = Math.max(0, Math.min(offset, Math.max(0, st.summary.size_bytes - 1)));
+  try {
+    const page = await invokeCmd("get_hex_page", { offset: safeOffset, limit: st.hexLimit });
+    setState({ hexOffset: page.offset, hexPage: page });
+  } catch (err) {
+    if (onError) onError(normalizeError(err));
+  }
+}
+
+export function renderHexView(state) {
+  const container = document.getElementById("hex-container");
+  const rangeInfo = document.getElementById("hex-range-info");
+  const btnPrev = document.getElementById("btn-hex-prev");
+  const btnNext = document.getElementById("btn-hex-next-page");
+  const btnJumpDiff = document.getElementById("btn-jump-diff");
+  if (!container) return;
+
+  if (btnJumpDiff) {
+    const hasDiff = Boolean(state.compareResult && state.compareResult.first_offset !== null);
+    btnJumpDiff.classList.toggle("hidden", !hasDiff);
+  }
+
+  const page = state.hexPage;
+  if (!state.summary.loaded || !page) {
+    container.innerHTML = `<p class="text-subtle">Belum ada buffer BIOS. Klik Detect Chip + Read atau Load File (.bin).</p>`;
+    if (rangeInfo) rangeInfo.textContent = "Offset: -";
+    if (btnPrev) btnPrev.disabled = true;
+    if (btnNext) btnNext.disabled = true;
+    return;
+  }
+
+  const endOff = Math.min(page.total_size, page.offset + page.limit) - 1;
+  if (rangeInfo) {
+    rangeInfo.textContent = `${fmtHex(page.offset)} - ${fmtHex(endOff)} / ${page.total_size.toLocaleString("id-ID")} B`;
+  }
+  if (btnPrev) btnPrev.disabled = !page.has_prev;
+  if (btnNext) btnNext.disabled = !page.has_next;
+
+  const hitStart = state.lastSearchOffset;
+  const hitLen = state.lastSearchLen || 0;
+  const lines = page.rows.map((row) => {
+    const addr = row.offset.toString(16).toUpperCase().padStart(8, "0");
+    const cells = row.bytes.map((b, i) => {
+      const absOff = row.offset + i;
+      const isHit = hitStart !== null && absOff >= hitStart && absOff < hitStart + hitLen;
+      const isDiff = row.diff_mask[i];
+      if (isHit) {
+        return `<span class="bg-accent text-ink px-0.5 rounded-[4px]">${b}</span>`;
+      }
+      if (isDiff) {
+        return `<span class="bg-warn-bg text-warn-ink px-0.5 rounded-[4px]">*${b}*</span>`;
+      }
+      return b;
+    });
+    const left = cells.slice(0, 8).join(" ");
+    const right = cells.slice(8).join(" ");
+    const padCount = Math.max(0, 16 - row.bytes.length);
+    const pad = padCount > 0 ? "   ".repeat(padCount) : "";
+    return `<div class="whitespace-pre"><span class="text-subtle">${addr}:</span>  <span class="text-ink">${left}  ${right}${pad}</span>  <span class="text-muted">| ${esc(row.ascii)}</span></div>`;
+  });
+  container.innerHTML = lines.join("");
+}
+
+export function initHexView(onError) {
+  const input = document.getElementById("hex-search-input");
+  const btnSearch = document.getElementById("btn-hex-search");
+  const btnNext = document.getElementById("btn-hex-next");
+  const btnJumpData = document.getElementById("btn-jump-data");
+  const btnJumpDiff = document.getElementById("btn-jump-diff");
+  const btnPrevPage = document.getElementById("btn-hex-prev");
+  const btnNextPage = document.getElementById("btn-hex-next-page");
+
+  async function doSearch(continueNext) {
+    const st = getState();
+    const query = (input?.value || "").trim();
+    if (!query) {
+      showToast("Masukkan pola Hex atau ASCII untuk dicari", "warn");
+      return;
+    }
+    if (!st.summary.loaded) {
+      showToast("Muat atau baca buffer BIOS terlebih dahulu", "warn");
+      return;
+    }
+    const startOffset =
+      continueNext && st.lastSearchQuery === query && st.lastSearchOffset !== null
+        ? st.lastSearchOffset + 1
+        : 0;
+    if (startOffset >= st.summary.size_bytes) {
+      showToast("Pencarian mencapai akhir buffer", "info");
+      return;
+    }
+    try {
+      const hit = await invokeCmd("search_hex", { query, startOffset });
+      if (!hit.found || hit.offset === null) {
+        showToast(continueNext ? "Tidak ada kecocokan berikutnya" : "Pola tidak ditemukan di buffer", "warn");
+        return;
+      }
+      setState({ lastSearchQuery: query, lastSearchOffset: hit.offset, lastSearchLen: hit.match_len });
+      const aligned = Math.floor(hit.offset / 16) * 16;
+      await loadHexPage(aligned, onError);
+      showToast(`Ditemukan (${hit.mode.toUpperCase()}) pada ${fmtHex(hit.offset)}`, "info");
+    } catch (err) {
+      onError(normalizeError(err));
+    }
+  }
+
+  btnSearch?.addEventListener("click", () => doSearch(false));
+  btnNext?.addEventListener("click", () => doSearch(true));
+  input?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      doSearch(e.shiftKey);
+    }
+  });
+
+  btnJumpData?.addEventListener("click", () => {
+    const off = getState().summary.first_data_offset;
+    if (off === null || off === undefined) {
+      showToast("Seluruh buffer bernilai 0xFF (kosong)", "warn");
+      return;
+    }
+    loadHexPage(Math.floor(off / 16) * 16, onError);
+  });
+
+  btnJumpDiff?.addEventListener("click", () => {
+    const off = getState().compareResult?.first_offset;
+    if (off === null || off === undefined) return;
+    loadHexPage(Math.floor(off / 16) * 16, onError);
+  });
+
+  btnPrevPage?.addEventListener("click", () => {
+    const st = getState();
+    loadHexPage(Math.max(0, st.hexOffset - st.hexLimit), onError);
+  });
+
+  btnNextPage?.addEventListener("click", () => {
+    const st = getState();
+    loadHexPage(st.hexOffset + st.hexLimit, onError);
+  });
+}

@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@source "../index.html";
+@source "../js";
+
+@theme {
+  --color-canvas: #000000;
+  --color-bar: #0D0F14;
+  --color-surface: #15171E;
+  --color-elevated: #1D2027;
+  --color-hover: #262A34;
+  --color-ink: #F5F5F7;
+  --color-muted: #A1A1A6;
+  --color-subtle: #98989F;
+  --color-accent: #2F81F7;
+  --color-accent-hi: #4493F8;
+  --color-success: #2EA043;
+  --color-warn: #D29922;
+  --color-danger: #DA3633;
+  --color-good-bg: #112A1E;
+  --color-good-ink: #4ADE80;
+  --color-warn-bg: #2C2210;
+  --color-warn-ink: #FBBF24;
+  --color-bad-bg: #2E1418;
+  --color-bad-ink: #F87171;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+button, input, select, textarea {
+  border: 0;
+  outline: 0;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  background-color: var(--color-hover);
+}
+
+progress {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 4px;
+  background-color: var(--color-elevated);
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+  background-color: var(--color-elevated);
+  border-radius: 4px;
+}
+
+progress::-webkit-progress-value {
+  background-color: var(--color-accent);
+  border-radius: 4px;
+}
+
+dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  max-width: min(640px, calc(100vw - 32px));
+  width: 100%;
+  margin: auto;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.78);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-hover);
+  border-radius: 4px;
+}

@@ -1,29 +1,25 @@
-# Node.js dependencies
-node_modules/
-dist/
-dist-ssr/
-*.local
-
 # Rust/Tauri build artifacts
 src-tauri/target/
-Cargo.lock
 
-# Logs
-logs/
+# Dumps, logs, and Python cache
+*.bin
+*.rom
 *.log
-npm-debug.log*
+__pycache__/
+*.pyc
 
-# IDE/Editor files
+# OPSEC secrets guard
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.session
+*.session-journal
+
+# Editor / OS
 .vscode/
 .idea/
 .DS_Store
 *.swp
 *.swo
-
-# Temporary files
-*.bin
-*.rom
-!chips.json
-!PLAN.md
-!README.md
-!CHANGELOG.md

@@ -1,0 +1,2246 @@
+{
+  "AT25SF128A": {
+    "manufacturer": "Adesto/Dialog",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25SF321": {
+    "manufacturer": "Adesto/Dialog",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25SF641": {
+    "manufacturer": "Adesto/Dialog",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L016": {
+    "manufacturer": "AMIC",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L032": {
+    "manufacturer": "AMIC",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L040": {
+    "manufacturer": "AMIC",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L064": {
+    "manufacturer": "AMIC",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L080": {
+    "manufacturer": "AMIC",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L16PT": {
+    "manufacturer": "AMIC",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L16PU": {
+    "manufacturer": "AMIC",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L40PT": {
+    "manufacturer": "AMIC",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L40PU": {
+    "manufacturer": "AMIC",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25L80P": {
+    "manufacturer": "AMIC",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25LQ032/A25LQ32A": {
+    "manufacturer": "AMIC",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25LQ16": {
+    "manufacturer": "AMIC",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "A25LQ64": {
+    "manufacturer": "AMIC",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25DF041A": {
+    "manufacturer": "Atmel",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25DF081": {
+    "manufacturer": "Atmel",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25DF081A": {
+    "manufacturer": "Atmel",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25DF161": {
+    "manufacturer": "Atmel",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25DF321": {
+    "manufacturer": "Atmel",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25DF321A": {
+    "manufacturer": "Atmel",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25DF641(A)": {
+    "manufacturer": "Atmel",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25DL081": {
+    "manufacturer": "Atmel",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "AT25DL161": {
+    "manufacturer": "Atmel",
+    "size_kb": 2048,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "AT25DQ161": {
+    "manufacturer": "Atmel",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25FF041A": {
+    "manufacturer": "Atmel",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25FF161A": {
+    "manufacturer": "Atmel",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25SF041": {
+    "manufacturer": "Atmel",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25SF081": {
+    "manufacturer": "Atmel",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25SF161": {
+    "manufacturer": "Atmel",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "AT25SL128A": {
+    "manufacturer": "Atmel",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "B.25D16A": {
+    "manufacturer": "Boya",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "B.25D80A": {
+    "manufacturer": "Boya",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "B.25Q128AS": {
+    "manufacturer": "Boya",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "B.25Q64AS": {
+    "manufacturer": "Boya",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "BY25Q128AS": {
+    "manufacturer": "Boya",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "BY25Q128ES": {
+    "manufacturer": "Boya",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "BY25Q256FS": {
+    "manufacturer": "Boya",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "BY25Q64AS": {
+    "manufacturer": "Boya",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "BY25Q64ES": {
+    "manufacturer": "Boya",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL256S": {
+    "manufacturer": "Cypress/Spansion",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "S25FL512S": {
+    "manufacturer": "Cypress/Spansion",
+    "size_kb": 65536,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "EN25F16": {
+    "manufacturer": "EON",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25F32": {
+    "manufacturer": "EON",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25F40": {
+    "manufacturer": "EON",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25F64": {
+    "manufacturer": "EON",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25F80": {
+    "manufacturer": "EON",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25Q128": {
+    "manufacturer": "EON",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25Q16": {
+    "manufacturer": "EON",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25Q32(A/B)": {
+    "manufacturer": "EON",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25Q40": {
+    "manufacturer": "EON",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25Q64": {
+    "manufacturer": "EON",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25Q80(A)": {
+    "manufacturer": "EON",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25QH128": {
+    "manufacturer": "EON",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25QH16": {
+    "manufacturer": "EON",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25QH32": {
+    "manufacturer": "EON",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25QH32B": {
+    "manufacturer": "EON",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25QH64": {
+    "manufacturer": "EON",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25QH64A": {
+    "manufacturer": "EON",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "EN25S16": {
+    "manufacturer": "EON",
+    "size_kb": 2048,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "EN25S32": {
+    "manufacturer": "EON",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "EN25S40": {
+    "manufacturer": "EON",
+    "size_kb": 512,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "EN25S64": {
+    "manufacturer": "EON",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "EN25S80": {
+    "manufacturer": "EON",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "FM25F04(A)": {
+    "manufacturer": "Fudan",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "FM25Q04": {
+    "manufacturer": "Fudan",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "FM25Q08": {
+    "manufacturer": "Fudan",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "FM25Q128": {
+    "manufacturer": "Fudan",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "FM25Q128A": {
+    "manufacturer": "Fudan",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "FM25Q16": {
+    "manufacturer": "Fudan",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "FM25Q32": {
+    "manufacturer": "Fudan",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "FM25Q64": {
+    "manufacturer": "Fudan",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25B128B/GD25Q128B": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "GD25B256E": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25B512MF/GD25R512MF": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 65536,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25F128F": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "GD25F256F": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25F64F": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25LB256E": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25LB256E/GD25LR256E": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25LB256F/GD25LR256F": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25LB512ME/GD25LR512ME": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25LB512MF/GD25LR512MF": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25LF128E": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "GD25LF256F": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25LF512MF": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25LQ128C/GD25LQ128D": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "GD25LQ128E/GD25LB128E/GD25LR128E/GD25LQ128D/GD25LQ128C": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "GD25LQ16": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 2048,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "GD25LQ255E": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25LQ256D": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16"
+  },
+  "GD25LQ32": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "GD25LQ40": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 512,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "GD25LQ64(B)": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "GD25LQ64C": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "GD25LQ80": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "GD25Q128C": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "GD25Q128C/GD25Q128E": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/SOP16"
+  },
+  "GD25Q128E/GD25B128E/GD25R128E/GD25Q127C": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "GD25Q16(B)": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25Q16B/GD25Q16C": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25Q256D/GD25Q256E": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "GD25Q256E/GD25B256E/GD25R256E/GD25Q256D": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "GD25Q32(B)": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25Q32B": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25Q40(B)": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25Q64(B)": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25Q64B/GD25Q64C": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25Q80(B)": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25T80": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25VQ16C": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25VQ40C": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25VQ41B": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25VQ80C": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "GD25WQ80E": {
+    "manufacturer": "GigaDevice",
+    "size_kb": 1024,
+    "voltage": "1.8V-3.6V",
+    "package": "SOP8"
+  },
+  "25F160S33B": {
+    "manufacturer": "Intel",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "25F160S33B8": {
+    "manufacturer": "Intel",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "25F160S33T8": {
+    "manufacturer": "Intel",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "25F320S33B": {
+    "manufacturer": "Intel",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "25F320S33B8": {
+    "manufacturer": "Intel",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "25F320S33T8": {
+    "manufacturer": "Intel",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "25F640S33B": {
+    "manufacturer": "Intel",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "25F640S33B8": {
+    "manufacturer": "Intel",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "25F640S33T8": {
+    "manufacturer": "Intel",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "IS25LP016": {
+    "manufacturer": "ISSI",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "IS25LP064": {
+    "manufacturer": "ISSI",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "IS25LP064A/IS25LP064": {
+    "manufacturer": "ISSI",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "IS25LP128": {
+    "manufacturer": "ISSI",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "IS25LP256": {
+    "manufacturer": "ISSI",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "IS25LQ016": {
+    "manufacturer": "ISSI",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "IS25WP016": {
+    "manufacturer": "ISSI",
+    "size_kb": 2048,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "IS25WP032": {
+    "manufacturer": "ISSI",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "IS25WP040": {
+    "manufacturer": "ISSI",
+    "size_kb": 512,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "IS25WP064": {
+    "manufacturer": "ISSI",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "IS25WP080": {
+    "manufacturer": "ISSI",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "IS25WP128": {
+    "manufacturer": "ISSI",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "IS25WP256": {
+    "manufacturer": "ISSI",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "IS25WQ040": {
+    "manufacturer": "ISSI",
+    "size_kb": 512,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "MX25L12805D": {
+    "manufacturer": "Macronix",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "MX25L12833F": {
+    "manufacturer": "Macronix",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "MX25L12833F/MX25L12873F": {
+    "manufacturer": "Macronix",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L12835F/MX25L12845E": {
+    "manufacturer": "Macronix",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/SOP16"
+  },
+  "MX25L12835F/MX25L12873F": {
+    "manufacturer": "Macronix",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "MX25L12845E/MX25L12865E": {
+    "manufacturer": "Macronix",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "MX25L12850F": {
+    "manufacturer": "Macronix",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "MX25L1605": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L1605A/MX25L1606E/MX25L1608E": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L1605D/MX25L1608D/MX25L1673E": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L1606E/MX25L1605D": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L1633E": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L1635D": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L1635E/MX25L1636E": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L25635F/MX25L25645G": {
+    "manufacturer": "Macronix",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "MX25L3205(A)": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L3205D/MX25L3208D": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L3206E": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L3206E/MX25L3208E": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L3233F/MX25L3273E": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L3235D": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L3239E": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L3255E": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L3273F": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L4005(A/C)/MX25L4006E": {
+    "manufacturer": "Macronix",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L51245G": {
+    "manufacturer": "Macronix",
+    "size_kb": 65536,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "MX25L6405": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L6405D": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L6406E/MX25L6408E": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L6433F/MX25L6473F": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L6436E/MX25L6445E/MX25L6465E": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L6473E": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L6473F": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L6495F": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L8005/MX25L8006E/MX25L8008E/MX25V8005": {
+    "manufacturer": "Macronix",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25L8006E/MX25L8008E": {
+    "manufacturer": "Macronix",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25R1635F": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "1.8V-3.6V",
+    "package": "SOP8"
+  },
+  "MX25R3235F": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "1.8V-3.6V",
+    "package": "SOP8"
+  },
+  "MX25R4035F": {
+    "manufacturer": "Macronix",
+    "size_kb": 512,
+    "voltage": "1.8V-3.6V",
+    "package": "SOP8"
+  },
+  "MX25R6435F": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "1.8V-3.6V",
+    "package": "SOP8"
+  },
+  "MX25R8035F": {
+    "manufacturer": "Macronix",
+    "size_kb": 1024,
+    "voltage": "1.8V-3.6V",
+    "package": "SOP8"
+  },
+  "MX25U12835F": {
+    "manufacturer": "Macronix",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "MX25U12835F/MX25U12873F": {
+    "manufacturer": "Macronix",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "MX25U1635E": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "MX25U25635F": {
+    "manufacturer": "Macronix",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP8/SOP16"
+  },
+  "MX25U25643G": {
+    "manufacturer": "Macronix",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "MX25U25645G": {
+    "manufacturer": "Macronix",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "MX25U3235E/F": {
+    "manufacturer": "Macronix",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "MX25U51245G": {
+    "manufacturer": "Macronix",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "MX25U6435E/F": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "MX25U6435F/MX25U6473F": {
+    "manufacturer": "Macronix",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "MX25U8032E": {
+    "manufacturer": "Macronix",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "MX25V16066": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25V1635F": {
+    "manufacturer": "Macronix",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25V4035F": {
+    "manufacturer": "Macronix",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX25V8035F": {
+    "manufacturer": "Macronix",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MX66L51235F/MX25L51245G": {
+    "manufacturer": "Macronix",
+    "size_kb": 65536,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "MX77L25650F": {
+    "manufacturer": "Macronix",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "MX77U25650F": {
+    "manufacturer": "Macronix",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "MX77U51250F": {
+    "manufacturer": "Macronix",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "M25P128": {
+    "manufacturer": "Micron",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "M25P16": {
+    "manufacturer": "Micron",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25P32": {
+    "manufacturer": "Micron",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25P40": {
+    "manufacturer": "Micron",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25P40-old": {
+    "manufacturer": "Micron",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25P64": {
+    "manufacturer": "Micron",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25P80": {
+    "manufacturer": "Micron",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25PE16": {
+    "manufacturer": "Micron",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25PE40": {
+    "manufacturer": "Micron",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25PE80": {
+    "manufacturer": "Micron",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25PX16": {
+    "manufacturer": "Micron",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25PX32": {
+    "manufacturer": "Micron",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25PX64": {
+    "manufacturer": "Micron",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "M25PX80": {
+    "manufacturer": "Micron",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "MT25QL128": {
+    "manufacturer": "Micron",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "MT25QL256": {
+    "manufacturer": "Micron",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "MT25QL512": {
+    "manufacturer": "Micron",
+    "size_kb": 65536,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "MT25QL512AB": {
+    "manufacturer": "Micron",
+    "size_kb": 65536,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "MT25QU128": {
+    "manufacturer": "Micron",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "MT25QU256": {
+    "manufacturer": "Micron",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16"
+  },
+  "MT25QU512": {
+    "manufacturer": "Micron",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "N25Q016": {
+    "manufacturer": "Micron",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "N25Q032..1E": {
+    "manufacturer": "Micron",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "N25Q032..3E": {
+    "manufacturer": "Micron",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "N25Q064..1E": {
+    "manufacturer": "Micron",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "N25Q064..3E": {
+    "manufacturer": "Micron",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "N25Q064A": {
+    "manufacturer": "Micron",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8/SOP16"
+  },
+  "N25Q128..1E": {
+    "manufacturer": "Micron",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "N25Q128..3E": {
+    "manufacturer": "Micron",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "N25Q128A": {
+    "manufacturer": "Micron",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "N25Q256..1E": {
+    "manufacturer": "Micron",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "N25Q256..3E": {
+    "manufacturer": "Micron",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "N25Q256A/MT25QL256": {
+    "manufacturer": "Micron",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "N25Q512..1G": {
+    "manufacturer": "Micron",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "N25Q512..3G": {
+    "manufacturer": "Micron",
+    "size_kb": 65536,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "Pm25LD040(C)": {
+    "manufacturer": "PMC",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "Pm25LQ016": {
+    "manufacturer": "PMC",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "PM25LQ032C": {
+    "manufacturer": "PMC",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "Pm25LQ032C": {
+    "manufacturer": "PMC",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "Pm25LQ040": {
+    "manufacturer": "PMC",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "PM25LQ064C": {
+    "manufacturer": "PMC",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "Pm25LQ080": {
+    "manufacturer": "PMC",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "Pm25LV016B": {
+    "manufacturer": "PMC",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "Pm25LV040": {
+    "manufacturer": "PMC",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "Pm25LV080B": {
+    "manufacturer": "PMC",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "P25Q128H": {
+    "manufacturer": "Puya",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "P25Q64H": {
+    "manufacturer": "Puya",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "PY25Q128HA": {
+    "manufacturer": "Puya",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "PY25Q128LA": {
+    "manufacturer": "Puya",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "PY25Q16HB": {
+    "manufacturer": "Puya",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "PY25Q256HB": {
+    "manufacturer": "Puya",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "PY25Q40HB": {
+    "manufacturer": "Puya",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "PY25Q64HA": {
+    "manufacturer": "Puya",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL004A": {
+    "manufacturer": "Spansion",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL008A": {
+    "manufacturer": "Spansion",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL016A": {
+    "manufacturer": "Spansion",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL032A/P": {
+    "manufacturer": "Spansion",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL064A/P": {
+    "manufacturer": "Spansion",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL064P/S25FL064L": {
+    "manufacturer": "Spansion",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8/SOP16"
+  },
+  "S25FL116K/S25FL216K": {
+    "manufacturer": "Spansion",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL127S-256kB": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "S25FL127S-64kB": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "S25FL128L": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "S25FL128P......0": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "S25FL128P......1": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "S25FL128S......0": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "S25FL128S......1": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "S25FL128S/S25FL128L": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "S25FL129P......0": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "S25FL129P......1": {
+    "manufacturer": "Spansion",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "S25FL132K": {
+    "manufacturer": "Spansion",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL164K": {
+    "manufacturer": "Spansion",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL204K": {
+    "manufacturer": "Spansion",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL208K": {
+    "manufacturer": "Spansion",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "S25FL256L": {
+    "manufacturer": "Spansion",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "S25FL256S......0": {
+    "manufacturer": "Spansion",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "S25FS512S": {
+    "manufacturer": "Spansion",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "SST25VF016B": {
+    "manufacturer": "SST",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "SST25VF032B": {
+    "manufacturer": "SST",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "SST25VF040": {
+    "manufacturer": "SST",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "SST25VF040B": {
+    "manufacturer": "SST",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "SST25VF040B.REMS": {
+    "manufacturer": "SST",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "SST25VF064C": {
+    "manufacturer": "SST",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "SST25VF080B": {
+    "manufacturer": "SST",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "SST25WF040": {
+    "manufacturer": "SST",
+    "size_kb": 512,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "SST25WF040B": {
+    "manufacturer": "SST",
+    "size_kb": 512,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "SST25WF080": {
+    "manufacturer": "SST",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "SST25WF080B": {
+    "manufacturer": "SST",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "SST26VF016B(A)": {
+    "manufacturer": "SST",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "SST26VF032B(A)": {
+    "manufacturer": "SST",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "SST26VF064B(A)": {
+    "manufacturer": "SST",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25P16": {
+    "manufacturer": "Winbond",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25P32": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25P80": {
+    "manufacturer": "Winbond",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q128.JW.DTR": {
+    "manufacturer": "Winbond",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "W25Q128.V": {
+    "manufacturer": "Winbond",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "W25Q128.V..M": {
+    "manufacturer": "Winbond",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "W25Q128.W": {
+    "manufacturer": "Winbond",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "W25Q128BV/W25Q128FV": {
+    "manufacturer": "Winbond",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/SOP16"
+  },
+  "W25Q128FW/W25Q128JW": {
+    "manufacturer": "Winbond",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/SOP16"
+  },
+  "W25Q128JV": {
+    "manufacturer": "Winbond",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/SOP16"
+  },
+  "W25Q128JV-IM": {
+    "manufacturer": "Winbond",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/SOP16"
+  },
+  "W25Q16.V": {
+    "manufacturer": "Winbond",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q16.W": {
+    "manufacturer": "Winbond",
+    "size_kb": 2048,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q16BV/W25Q16CV/W25Q16DV": {
+    "manufacturer": "Winbond",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q16JV": {
+    "manufacturer": "Winbond",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q16JV_M": {
+    "manufacturer": "Winbond",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q256FV": {
+    "manufacturer": "Winbond",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q256FV/W25Q256JV": {
+    "manufacturer": "Winbond",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP8/SOP16"
+  },
+  "W25Q256JV_M": {
+    "manufacturer": "Winbond",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q256JV_Q": {
+    "manufacturer": "Winbond",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q256JVEQ": {
+    "manufacturer": "Winbond",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q256JW": {
+    "manufacturer": "Winbond",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q256JW/W25Q256NW": {
+    "manufacturer": "Winbond",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP8/SOP16"
+  },
+  "W25Q256JW_DTR": {
+    "manufacturer": "Winbond",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q256JWEQ": {
+    "manufacturer": "Winbond",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q32BV/W25Q32CV/W25Q32DV": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q32BV/W25Q32FV": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8/DIP8"
+  },
+  "W25Q32BW/W25Q32CW/W25Q32DW": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q32FV": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q32FW": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q32JV": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q32JV_M": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q32JW...M": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q32JW...Q": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q40.V": {
+    "manufacturer": "Winbond",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q40BW": {
+    "manufacturer": "Winbond",
+    "size_kb": 512,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q40EW": {
+    "manufacturer": "Winbond",
+    "size_kb": 512,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q512JV": {
+    "manufacturer": "Winbond",
+    "size_kb": 65536,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q512NW": {
+    "manufacturer": "Winbond",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q512NW-IM": {
+    "manufacturer": "Winbond",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "W25Q64.W": {
+    "manufacturer": "Winbond",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q64BV/W25Q64CV/W25Q64FV": {
+    "manufacturer": "Winbond",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8/DIP8"
+  },
+  "W25Q64FW/W25Q64DW": {
+    "manufacturer": "Winbond",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8/USON8"
+  },
+  "W25Q64JV": {
+    "manufacturer": "Winbond",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q64JV-.M": {
+    "manufacturer": "Winbond",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q64JV-.Q": {
+    "manufacturer": "Winbond",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q64JW...M": {
+    "manufacturer": "Winbond",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q80.V": {
+    "manufacturer": "Winbond",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q80BV/W25Q80CV/W25Q80DV": {
+    "manufacturer": "Winbond",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25Q80BW": {
+    "manufacturer": "Winbond",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25Q80EW": {
+    "manufacturer": "Winbond",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "W25R512NW/W74M51NW": {
+    "manufacturer": "Winbond",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "W25X16": {
+    "manufacturer": "Winbond",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25X32": {
+    "manufacturer": "Winbond",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25X40": {
+    "manufacturer": "Winbond",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25X64": {
+    "manufacturer": "Winbond",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "W25X80": {
+    "manufacturer": "Winbond",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "XM25QH128A": {
+    "manufacturer": "XMC",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "XM25QH128C/XM25QH128D": {
+    "manufacturer": "XMC",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "XM25QH16C/XM25QH16D": {
+    "manufacturer": "XMC",
+    "size_kb": 2048,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "XM25QH256B": {
+    "manufacturer": "XMC",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16"
+  },
+  "XM25QH256C": {
+    "manufacturer": "XMC",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "XM25QH256C/XM25QH256D": {
+    "manufacturer": "XMC",
+    "size_kb": 32768,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "XM25QH32C/XM25QH32D": {
+    "manufacturer": "XMC",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "XM25QH512C/XM25QH512D": {
+    "manufacturer": "XMC",
+    "size_kb": 65536,
+    "voltage": "3.3V",
+    "package": "SOP16/WSON8"
+  },
+  "XM25QH64A": {
+    "manufacturer": "XMC",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "XM25QH64C/XM25QH64D": {
+    "manufacturer": "XMC",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "XM25QH80B": {
+    "manufacturer": "XMC",
+    "size_kb": 1024,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "XM25QU128C/XM25QU128D": {
+    "manufacturer": "XMC",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  },
+  "XM25QU16C": {
+    "manufacturer": "XMC",
+    "size_kb": 2048,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "XM25QU256C": {
+    "manufacturer": "XMC",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "XM25QU256C/XM25QU256D": {
+    "manufacturer": "XMC",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "XM25QU32C": {
+    "manufacturer": "XMC",
+    "size_kb": 4096,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "XM25QU512C/XM25QU512D": {
+    "manufacturer": "XMC",
+    "size_kb": 65536,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "XM25QU64C/XM25LU64C": {
+    "manufacturer": "XMC",
+    "size_kb": 8192,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "XM25QU80B": {
+    "manufacturer": "XMC",
+    "size_kb": 1024,
+    "voltage": "1.8V",
+    "package": "SOP8"
+  },
+  "XM25RU256C": {
+    "manufacturer": "XMC",
+    "size_kb": 32768,
+    "voltage": "1.8V",
+    "package": "SOP16/WSON8"
+  },
+  "XT25F128B": {
+    "manufacturer": "XTX",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "XT25F64B": {
+    "manufacturer": "XTX",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "ZB25VQ128": {
+    "manufacturer": "Zbit",
+    "size_kb": 16384,
+    "voltage": "3.3V",
+    "package": "SOP8/WSON8"
+  },
+  "ZB25VQ32": {
+    "manufacturer": "Zbit",
+    "size_kb": 4096,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "ZB25VQ64": {
+    "manufacturer": "Zbit",
+    "size_kb": 8192,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "ZD25D40": {
+    "manufacturer": "Zetta",
+    "size_kb": 512,
+    "voltage": "3.3V",
+    "package": "SOP8"
+  },
+  "ZD25LQ128": {
+    "manufacturer": "Zetta",
+    "size_kb": 16384,
+    "voltage": "1.8V",
+    "package": "SOP8/WSON8"
+  }
+}
