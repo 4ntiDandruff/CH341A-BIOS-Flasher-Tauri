@@ -25,6 +25,12 @@ impl TempFile {
         Ok(Self { path })
     }
 
+    pub fn with_data(prefix: &str, ext: &str, data: &[u8]) -> std::io::Result<Self> {
+        let tmp = Self::new(prefix, ext)?;
+        tmp.write_all(data)?;
+        Ok(tmp)
+    }
+
     pub fn write_all(&self, data: &[u8]) -> std::io::Result<()> {
         let mut opts = OpenOptions::new();
         opts.write(true).truncate(true);
@@ -36,6 +42,10 @@ impl TempFile {
 
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    pub fn path_str(&self) -> String {
+        self.path.to_string_lossy().into_owned()
     }
 }
 
