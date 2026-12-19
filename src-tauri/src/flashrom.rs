@@ -2,13 +2,13 @@ use crate::chips::ChipInfo;
 use crate::diagnose_err;
 use crate::diff::md5_hex;
 use crate::error::DiagnosticError;
+use crate::platform::{check_ch341a_usb, flashrom_bin, new_command, CH341A_USB_ID};
 use crate::state::AppState;
 use crate::tempfile::TempFile;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::{BufRead, BufReader};
-use crate::platform::{check_ch341a_usb, flashrom_bin, new_command, CH341A_USB_ID};
 use std::process::Stdio;
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -62,7 +62,7 @@ fn emit_progress(window: &tauri::Window, percent: f64, stage: &str) {
     );
 }
 
-pub fn parse_progress(line: &str) -> Option<f64> {
+pub(crate) fn parse_progress(line: &str) -> Option<f64> {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| Regex::new(r"(\d{1,3})%").expect("progress regex"))
         .captures(line)
@@ -163,20 +163,26 @@ pub fn validate_passes(passes: u8) -> Result<u8, DiagnosticError> {
     }
 }
 
-pub fn verify_multipass_md5(dumps: &[Vec<u8>]) -> Result<Vec<u8>, DiagnosticError> {
+fn check_pass_md5(ref_hash: &str, dump: &[u8], pass_num: usize) -> Result<(), DiagnosticError> {
+    let h = md5_hex(dump);
+    if h != ref_hash {
+        return Err(diagnose_err!(
+            "ERR_READ_UNSTABLE_0x108",
+            format!("Safe Read tidak stabil: MD5 pass #{pass_num} berbeda dari pass #1"),
+            format!("pass1_md5={ref_hash}, pass{pass_num}_md5={h}")
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+pub(crate) fn verify_multipass_md5(dumps: &[Vec<u8>]) -> Result<Vec<u8>, DiagnosticError> {
     let first = dumps.first().filter(|d| !d.is_empty()).ok_or_else(|| {
         diagnose_err!("ERR_FLASHROM_EXEC_0x104", "Hasil baca chip kosong", "pass 1 empty")
     })?;
     let ref_hash = md5_hex(first);
     for (idx, dump) in dumps.iter().enumerate().skip(1) {
-        let h = md5_hex(dump);
-        if h != ref_hash {
-            return Err(diagnose_err!(
-                "ERR_READ_UNSTABLE_0x108",
-                format!("Safe Read tidak stabil: MD5 pass #{} berbeda dari pass #1", idx + 1),
-                format!("pass1_md5={}, pass{}_md5={}", ref_hash, idx + 1, h)
-            ));
-        }
+        check_pass_md5(&ref_hash, dump, idx + 1)?;
     }
     Ok(first.clone())
 }
@@ -264,10 +270,7 @@ pub fn exec_read_multipass(chip: &str, passes: u8, window: &tauri::Window) -> Re
         run_flashrom_streaming(&["-p", "ch341a_spi", "-c", chip, "-r", &p_str], window, &stage, p0, p0 + step)?;
         let dump = fs::read(tmp.path()).map_err(|e| diagnose_err!("ERR_IO_FILE_0x401", "Gagal membaca temp dump", e.to_string()))?;
         if dump.is_empty() { return Err(diagnose_err!("ERR_FLASHROM_EXEC_0x104", "Hasil baca chip kosong", format!("pass {} empty", idx + 1))); }
-        let h = md5_hex(&dump);
-        if idx == 0 { ref_hash = h; first_dump = dump; } else if h != ref_hash {
-            return Err(diagnose_err!("ERR_READ_UNSTABLE_0x108", format!("Safe Read tidak stabil: MD5 pass #{} berbeda dari pass #1", idx + 1), format!("pass1_md5={ref_hash}, pass{}_md5={h}", idx + 1)));
-        }
+        if idx == 0 { ref_hash = md5_hex(&dump); first_dump = dump; } else { check_pass_md5(&ref_hash, &dump, usize::from(idx) + 1)?; }
     }
     if first_dump.is_empty() { Err(diagnose_err!("ERR_FLASHROM_EXEC_0x104", "Hasil baca chip kosong", "pass 1 empty")) } else { Ok(first_dump) }
 }

@@ -38,7 +38,7 @@ impl Default for DmiInfo {
 }
 
 // Menjaga 1 byte input = 1 char ASCII agar offset regex tidak skew akibat U+FFFD (3 byte).
-pub fn ascii_map_1to1(data: &[u8]) -> String {
+pub(crate) fn ascii_map_1to1(data: &[u8]) -> String {
     data.iter()
         .map(|&b| if (0x20..=0x7E).contains(&b) { b as char } else { '.' })
         .collect()

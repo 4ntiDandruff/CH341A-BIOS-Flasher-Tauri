@@ -1,14 +1,14 @@
 use crate::diagnose_err;
 use crate::error::DiagnosticError;
+use crate::platform::new_command;
 use crate::tempfile::TempFile;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
-use crate::platform::new_command;
 use std::sync::OnceLock;
 
-pub const IFD_FLVALSIG_U32: u32 = 0x0FF0_A55A;
+pub(crate) const IFD_FLVALSIG_U32: u32 = 0x0FF0_A55A;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MeInfo {
@@ -54,7 +54,7 @@ fn find_ifd_pos(data: &[u8]) -> Option<usize> {
     }
 }
 
-pub fn parse_ifd_freg2(data: &[u8]) -> Option<(usize, usize)> {
+pub(crate) fn parse_ifd_freg2(data: &[u8]) -> Option<(usize, usize)> {
     let ifd_pos = find_ifd_pos(data)?;
     let flmap0 = read_u32_le(data, ifd_pos + 4)?;
     let frba = (((flmap0 >> 16) & 0xFF) as usize) * 0x10;

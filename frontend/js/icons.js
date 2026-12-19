@@ -1,6 +1,5 @@
 const PATHS = {
   brand: "M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5Zm3 4h4.5a3.5 3.5 0 0 1 2.2 6.2A3.75 3.75 0 0 1 13 20H8V7Zm2.5 5h2a1.25 1.25 0 1 0 0-2.5h-2V12Zm0 5.5H13a1.5 1.5 0 0 0 0-3h-2.5v3Z",
-  usb: "M12 2l3 4h-2v6.17l3-1.73V8h-1V5h4v3h-1v3.59l-5 2.89V17a2.5 2.5 0 1 1-2 0v-2.52l-5-2.89V9.83a2 2 0 1 1 2 0v.61l3 1.73V6H9l3-4Z",
   chip: "M9 2v2H7a3 3 0 0 0-3 3v2H2v2h2v2H2v2h2v2a3 3 0 0 0 3 3h2v2h2v-2h2v2h2v-2h2a3 3 0 0 0 3-3v-2h2v-2h-2v-2h2V9h-2V7a3 3 0 0 0-3-3h-2V2h-2v2h-2V2H9Zm-1 6h8v8H8V8Z",
   read: "M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3 1.4 1.42-5.7 5.7-5.7-5.7 1.4-1.42 3.3 3.3V4a1 1 0 0 1 1-1ZM4 19h16v2H4v-2Z",
   write: "M12 3l5.7 5.7-1.4 1.42L13 6.83V16h-2V6.83l-3.3 3.29-1.4-1.42L12 3ZM4 19h16v2H4v-2Z",
@@ -44,8 +43,6 @@ export function soicChipSvg(sizeClass = "w-14 h-14", pinClass = "text-brand") {
 export function mountStaticIcons() {
   const brand = document.getElementById("brand-icon");
   if (brand) brand.innerHTML = svgIcon("brand", "w-6 h-6");
-  const usb = document.getElementById("usb-icon");
-  if (usb) usb.innerHTML = svgIcon("usb", "w-4 h-4");
   const devIcon = document.getElementById("device-chip-art");
   if (devIcon) devIcon.innerHTML = soicChipSvg("w-9 h-9");
   for (const el of document.querySelectorAll("[data-icon]")) {

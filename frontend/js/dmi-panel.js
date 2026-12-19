@@ -37,10 +37,10 @@ export function renderDmiPanel(state, handlers, force = false) {
 
   const dmi = state.summary.dmi;
   const rows = [
-    { key: "win_key", label: "Windows OEM Key", sub: "MSDM", val: dmi.windows_key, off: dmi.windows_key_offset },
-    { key: "serial", label: "Serial Number", sub: "SMBIOS", val: dmi.serial_number, off: dmi.serial_number_offset },
-    { key: "board_id", label: "Board ID", sub: "HP / OEM", val: dmi.board_id, off: dmi.board_id_offset },
-    { key: "svc_tag", label: "Dell Service Tag", sub: "Dell", val: dmi.service_tag, off: dmi.service_tag_offset },
+    { key: "win_key", label: "Windows OEM Key", val: dmi.windows_key, off: dmi.windows_key_offset },
+    { key: "serial", label: "Serial Number", val: dmi.serial_number, off: dmi.serial_number_offset },
+    { key: "board_id", label: "Board ID", val: dmi.board_id, off: dmi.board_id_offset },
+    { key: "svc_tag", label: "Dell Service Tag", val: dmi.service_tag, off: dmi.service_tag_offset },
   ];
 
   const rowsHtml = rows.map((r) => {
