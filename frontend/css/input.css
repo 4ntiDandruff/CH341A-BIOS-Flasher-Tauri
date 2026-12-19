@@ -6,13 +6,14 @@
   --color-canvas: #000000;
   --color-bar: #0D0F14;
   --color-surface: #15171E;
-  --color-elevated: #1D2027;
-  --color-hover: #262A34;
+  --color-elevated: #21242E;
+  --color-hover: #2D313E;
+  --color-dim: #4E5262;
   --color-ink: #F5F5F7;
   --color-muted: #A1A1A6;
   --color-subtle: #98989F;
-  --color-accent: #2F81F7;
-  --color-accent-hi: #4493F8;
+  --color-accent: #38BDF8;
+  --color-accent-hi: #7DD3FC;
   --color-success: #2EA043;
   --color-warn: #D29922;
   --color-danger: #DA3633;
@@ -28,6 +29,11 @@
 
 :root {
   color-scheme: dark;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
@@ -52,10 +58,21 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background-color: var(--color-hover);
 }
 
+button:disabled, select:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.hex-cell {
+  display: inline-block;
+  width: 2ch;
+  text-align: center;
+}
+
 progress {
   appearance: none;
   width: 100%;
-  height: 8px;
+  height: 4px;
   border: 0;
   border-radius: 4px;
   background-color: var(--color-elevated);
@@ -77,7 +94,7 @@ dialog {
   border: 0;
   background: transparent;
   color: var(--color-ink);
-  max-width: min(640px, calc(100vw - 32px));
+  max-width: min(560px, calc(100vw - 32px));
   width: 100%;
   margin: auto;
 }
@@ -87,7 +104,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.78);
+  background-color: rgba(0, 0, 0, 0.82);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -98,10 +115,14 @@ dialog::backdrop {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-surface);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-hover);
+  background: var(--color-elevated);
   border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-hover);
 }

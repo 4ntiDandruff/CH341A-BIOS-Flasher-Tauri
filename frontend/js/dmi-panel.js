@@ -4,7 +4,7 @@ import { escHtml, fmtHex, getState, showToast } from "./store.js";
 import { invokeCmd, normalizeError } from "./tauri-api.js";
 
 function fmtOff(off) {
-  return off > 0 ? fmtHex(off) : "Ambigu / Read-only";
+  return off > 0 ? fmtHex(off) : "Read-only";
 }
 
 let editingKey = null;
@@ -26,7 +26,10 @@ export function renderDmiPanel(state, handlers, force = false) {
   lastDmiRenderKey = renderKey;
 
   if (!state.summary.loaded) {
-    panel.innerHTML = `<p class="text-sm text-subtle">Muat file atau baca chip BIOS untuk mengekstrak informasi DMI &amp; Windows Key.</p>`;
+    panel.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center px-6 py-12">
+      <p class="text-sm font-medium text-muted m-0">Belum ada data DMI</p>
+      <p class="text-xs text-subtle mt-1 mb-0">Muat file atau baca chip BIOS untuk mengekstrak Windows Key, Serial, dan identitas perangkat.</p>
+    </div>`;
     return;
   }
 
@@ -44,58 +47,66 @@ export function renderDmiPanel(state, handlers, force = false) {
     const isEditing = editingKey === r.key && editable;
 
     if (isEditing) {
-      return `<div class="rounded-[12px] bg-elevated p-3 flex flex-col gap-2">
+      return `<div class="rounded-[10px] bg-elevated px-4 py-3.5 flex flex-col gap-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-muted">${escHtml(r.label)}</span>
-          <span class="text-xs font-mono text-subtle">Offset ${fmtOff(r.off)} | Maks ${r.val.length} byte</span>
+          <span class="text-xs font-medium text-ink">${escHtml(r.label)}</span>
+          <span class="text-xs font-mono text-subtle tabular-nums">${fmtOff(r.off)} · Maks ${r.val.length} byte</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="dmi-edit-input" type="text" value="${escHtml(r.val)}" maxlength="${r.val.length}" class="flex-1 min-w-[220px] min-h-[44px] px-3 rounded-[8px] bg-canvas text-ink font-mono text-sm">
-          <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-save="${r.key}" data-off="${r.off}" data-old="${escHtml(r.val)}" class="min-h-[44px] px-4 rounded-[8px] bg-accent hover:bg-accent-hi text-ink text-xs font-semibold cursor-pointer transition-colors disabled:opacity-40">Simpan</button>
-          <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-cancel="1" class="min-h-[44px] px-4 rounded-[8px] bg-surface hover:bg-hover text-muted text-xs font-medium cursor-pointer transition-colors">Batal</button>
+          <input id="dmi-edit-input" type="text" value="${escHtml(r.val)}" maxlength="${r.val.length}" class="flex-1 min-w-[220px] min-h-[44px] px-3.5 rounded-[8px] bg-canvas text-ink font-mono text-sm">
+          <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-save="${r.key}" data-off="${r.off}" data-old="${escHtml(r.val)}" class="min-h-[44px] px-4 rounded-[8px] bg-ink hover:bg-white text-canvas text-xs font-semibold cursor-pointer transition-colors">Simpan</button>
+          <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-cancel="1" class="min-h-[44px] px-4 rounded-[8px] bg-surface hover:bg-hover text-muted hover:text-ink text-xs font-medium cursor-pointer transition-colors">Batal</button>
         </div>
       </div>`;
     }
 
-    return `<div class="rounded-[12px] bg-elevated p-3 flex flex-wrap items-center justify-between gap-3">
+    if (!found) {
+      return `<div class="rounded-[10px] bg-bar px-4 py-2.5 flex items-center justify-between gap-3">
+        <span class="text-xs text-subtle">${escHtml(r.label)}</span>
+        <span class="text-xs font-mono text-dim">Tidak ditemukan</span>
+      </div>`;
+    }
+
+    return `<div class="rounded-[10px] bg-elevated px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
-        <p class="text-xs text-muted m-0">${escHtml(r.label)}</p>
-        <p class="text-sm font-mono text-ink mt-0.5 mb-0 break-all">${escHtml(r.val)}</p>
-        <p class="text-xs font-mono text-subtle mt-0.5 mb-0">${fmtOff(r.off)}</p>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-muted">${escHtml(r.label)}</span>
+          <span class="text-xs font-mono text-subtle tabular-nums">${fmtOff(r.off)}</span>
+        </div>
+        <p class="text-[15px] font-mono font-medium text-ink mt-1 mb-0 break-all select-text">${escHtml(r.val)}</p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        ${found ? `<button type="button" data-dmi-copy="${escHtml(r.val)}" class="min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-ink text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">${svgIcon("copy", "w-4 h-4")}<span>Salin</span></button>` : ""}
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" data-dmi-copy="${escHtml(r.val)}" class="min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-ink text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">${svgIcon("copy", "w-4 h-4")}<span>Salin</span></button>
         ${editable ? `<button type="button" data-dmi-edit="${r.key}" class="min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-ink text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">${svgIcon("edit", "w-4 h-4")}<span>Edit</span></button>` : ""}
       </div>
     </div>`;
   }).join("");
 
-  panel.innerHTML = `<div class="flex flex-col gap-3 max-w-[840px]">
-    <div class="grid grid-cols-2 gap-3">
-      <div class="rounded-[12px] bg-elevated p-3">
-        <p class="text-xs text-subtle m-0">Merek Perangkat</p>
-        <p class="text-base font-semibold text-ink mt-1 mb-0">${escHtml(dmi.brand)}</p>
+  panel.innerHTML = `<div class="flex flex-col gap-3 max-w-[780px]">
+    <div class="rounded-[12px] bg-elevated px-4 py-3.5 grid grid-cols-2 gap-4">
+      <div class="min-w-0">
+        <p class="text-xs text-subtle m-0">Merek</p>
+        <p class="text-[15px] font-semibold text-ink mt-0.5 mb-0 truncate">${escHtml(dmi.brand)}</p>
       </div>
-      <div class="rounded-[12px] bg-elevated p-3">
+      <div class="min-w-0">
         <p class="text-xs text-subtle m-0">Model / Seri</p>
-        <p class="text-base font-semibold text-ink mt-1 mb-0">${escHtml(dmi.model)}</p>
+        <p class="text-[15px] font-semibold text-ink mt-0.5 mb-0 truncate">${escHtml(dmi.model)}</p>
       </div>
     </div>
-    <div class="flex flex-col gap-2">${rowsHtml}</div>
+    <div class="flex flex-col gap-1.5">${rowsHtml}</div>
   </div>`;
 
   panel.onclick = async (ev) => {
     const copyBtn = ev.target.closest("[data-dmi-copy]");
     if (copyBtn) {
       try {
-        await navigator.clipboard.writeText(copyBtn.dataset.dmiCopy);
-        showToast("Nilai DMI disalin ke clipboard", "info");
+        await navigator.clipboard.writeText(copyBtn.dataset.dmiCopy || "");
+        showToast("Nilai disalin ke clipboard", "info");
       } catch {
         showToast("Gagal menyalin ke clipboard", "warn");
       }
       return;
     }
-
     const editBtn = ev.target.closest("[data-dmi-edit]");
     if (editBtn) {
       editingKey = editBtn.dataset.dmiEdit;
@@ -103,18 +114,19 @@ export function renderDmiPanel(state, handlers, force = false) {
       document.getElementById("dmi-edit-input")?.focus();
       return;
     }
-
     if (ev.target.closest("[data-dmi-cancel]")) {
       editingKey = null;
       renderDmiPanel(getState(), handlers, true);
       return;
     }
-
     const saveBtn = ev.target.closest("[data-dmi-save]");
-    if (saveBtn && !savingEdit) {
-      savingEdit = true;
+    if (saveBtn) {
+      if (savingEdit) return;
       const inp = document.getElementById("dmi-edit-input");
-      const newValue = inp ? inp.value : "";
+      if (!inp) return;
+      savingEdit = true;
+      renderDmiPanel(getState(), handlers, true);
+      const newValue = inp.value;
       const oldValue = saveBtn.dataset.old || "";
       const offset = Number(saveBtn.dataset.off || 0);
       try {

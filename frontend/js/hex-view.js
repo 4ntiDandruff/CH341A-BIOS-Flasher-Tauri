@@ -1,6 +1,7 @@
 import { escHtml, fmtHex, getState, setState, showToast } from "./store.js";
 import { invokeCmd, normalizeError } from "./tauri-api.js";
 
+const HEX_HEADER = `<div class="sticky top-0 bg-canvas pb-2 mb-1 px-1 whitespace-pre text-dim select-none">OFFSET      00 01 02 03 04 05 06 07   08 09 0A 0B 0C 0D 0E 0F   ASCII</div>`;
 let lastHexRenderKey = "";
 
 export async function loadHexPage(offset = 0, onError = null) {
@@ -45,7 +46,10 @@ export function renderHexView(state) {
   lastHexRenderKey = renderKey;
 
   if (!state.summary.loaded || !page) {
-    container.innerHTML = `<p class="text-subtle">Belum ada buffer BIOS. Klik Detect Chip + Read atau Load File (.bin).</p>`;
+    container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center px-6 py-12 font-sans">
+      <p class="text-sm font-medium text-muted m-0">Belum ada buffer BIOS</p>
+      <p class="text-xs text-subtle mt-1 mb-0">Jalankan Detect Chip + Read atau muat file .bin untuk inspeksi biner.</p>
+    </div>`;
     if (rangeInfo) rangeInfo.textContent = "Offset: -";
     if (btnPrev) btnPrev.disabled = true;
     if (btnNext) btnNext.disabled = true;
@@ -54,7 +58,7 @@ export function renderHexView(state) {
 
   const endOff = Math.min(page.total_size, page.offset + page.limit) - 1;
   if (rangeInfo) {
-    rangeInfo.textContent = `${fmtHex(page.offset)} - ${fmtHex(endOff)} / ${page.total_size.toLocaleString("id-ID")} B`;
+    rangeInfo.textContent = `${fmtHex(page.offset)} - ${fmtHex(endOff)}  ·  ${page.total_size.toLocaleString("id-ID")} B`;
   }
   if (btnPrev) btnPrev.disabled = !page.has_prev;
   if (btnNext) btnNext.disabled = !page.has_next;
@@ -63,22 +67,27 @@ export function renderHexView(state) {
   const hitLen = state.lastSearchLen || 0;
   const lines = page.rows.map((row) => {
     const addr = row.offset.toString(16).toUpperCase().padStart(8, "0");
-    const cells = row.bytes.map((b, i) => {
-      const absOff = row.offset + i;
-      const isHit = hitStart !== null && absOff >= hitStart && absOff < hitStart + hitLen;
-      const isDiff = row.diff_mask[i];
-      if (isHit) return `<span class="bg-accent text-ink px-0.5 rounded-[4px]">${b}</span>`;
-      if (isDiff) return `<span class="bg-warn-bg text-warn-ink px-0.5 rounded-[4px]">*${b}*</span>`;
-      return b;
-    });
+    const cells = [];
+    for (let i = 0; i < 16; i += 1) {
+      if (i < row.bytes.length) {
+        const b = row.bytes[i];
+        const absOff = row.offset + i;
+        const isHit = hitStart !== null && absOff >= hitStart && absOff < hitStart + hitLen;
+        const isDiff = Boolean(row.diff_mask[i]);
+        const cls = isHit ? "bg-accent text-canvas font-semibold rounded-[3px]"
+          : isDiff ? "bg-warn-bg text-warn-ink font-semibold rounded-[3px]"
+          : (b === "00" || b === "FF") ? "text-dim"
+          : "text-ink";
+        cells.push(`<span class="hex-cell ${cls}">${b}</span>`);
+      } else {
+        cells.push(`<span class="hex-cell">  </span>`);
+      }
+    }
     const left = cells.slice(0, 8).join(" ");
-    const right = cells.slice(8).join(" ");
-    const missing = Math.max(0, 16 - row.bytes.length);
-    const padSpaces = missing > 0 ? missing * 3 - (row.bytes.length <= 8 ? 1 : 0) : 0;
-    const body = row.bytes.length <= 8 ? `${left}${" ".repeat(Math.max(0, padSpaces + 2))}` : `${left}  ${right}${" ".repeat(padSpaces)}`;
-    return `<div class="whitespace-pre"><span class="text-subtle">${addr}:</span>  <span class="text-ink">${body}</span>  <span class="text-muted">| ${escHtml(row.ascii)}</span></div>`;
+    const right = cells.slice(8, 16).join(" ");
+    return `<div class="whitespace-pre px-1 rounded-[4px] hover:bg-surface"><span class="text-subtle">${addr}</span>    ${left}   ${right}   <span class="text-muted">${escHtml(row.ascii)}</span></div>`;
   });
-  container.innerHTML = lines.join("");
+  container.innerHTML = HEX_HEADER + lines.join("");
 }
 
 export function initHexView(onError) {
@@ -93,22 +102,13 @@ export function initHexView(onError) {
   async function doSearch(continueNext) {
     const st = getState();
     const query = (input?.value || "").trim();
-    if (!query) {
-      showToast("Masukkan pola Hex atau ASCII untuk dicari", "warn");
-      return;
-    }
-    if (!st.summary.loaded) {
-      showToast("Muat atau baca buffer BIOS terlebih dahulu", "warn");
-      return;
-    }
+    if (!query) { showToast("Masukkan pola Hex atau ASCII untuk dicari", "warn"); return; }
+    if (!st.summary.loaded) { showToast("Muat atau baca buffer BIOS terlebih dahulu", "warn"); return; }
     const startOffset =
       continueNext && st.lastSearchQuery === query && st.lastSearchOffset !== null
         ? st.lastSearchOffset + 1
         : 0;
-    if (startOffset >= st.summary.size_bytes) {
-      showToast("Pencarian mencapai akhir buffer", "info");
-      return;
-    }
+    if (startOffset >= st.summary.size_bytes) { showToast("Pencarian mencapai akhir buffer", "info"); return; }
     try {
       const hit = await invokeCmd("search_hex", { query, startOffset });
       if (!hit.found || hit.offset === null) {
@@ -130,31 +130,22 @@ export function initHexView(onError) {
       e.preventDefault();
       const st = getState();
       const q = (input.value || "").trim();
-      const isRepeat = st.lastSearchQuery === q && st.lastSearchOffset !== null;
-      doSearch(isRepeat);
+      doSearch(st.lastSearchQuery === q && st.lastSearchOffset !== null);
     }
   });
-
   btnJumpData?.addEventListener("click", () => {
     const off = getState().summary.first_data_offset;
-    if (off === null || off === undefined) {
-      showToast("Seluruh buffer bernilai 0xFF (kosong)", "warn");
-      return;
-    }
+    if (off === null || off === undefined) { showToast("Seluruh buffer bernilai 0xFF (kosong)", "warn"); return; }
     loadHexPage(Math.floor(off / 16) * 16, onError);
   });
-
   btnJumpDiff?.addEventListener("click", () => {
     const off = getState().compareResult?.first_offset;
-    if (off === null || off === undefined) return;
-    loadHexPage(Math.floor(off / 16) * 16, onError);
+    if (off !== null && off !== undefined) loadHexPage(Math.floor(off / 16) * 16, onError);
   });
-
   btnPrevPage?.addEventListener("click", () => {
     const st = getState();
     loadHexPage(Math.max(0, st.hexOffset - st.hexLimit), onError);
   });
-
   btnNextPage?.addEventListener("click", () => {
     const st = getState();
     loadHexPage(st.hexOffset + st.hexLimit, onError);

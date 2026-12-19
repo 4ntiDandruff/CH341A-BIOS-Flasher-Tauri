@@ -65,8 +65,10 @@ async function onBufferUpdated(summary) {
 
 function renderHeader(st) {
   const usbBadge = byId("usb-badge");
+  const usbDot = byId("usb-dot");
   if (usbBadge) {
-    usbBadge.className = `min-h-[36px] px-3 rounded-[8px] text-xs font-medium flex items-center gap-2 ${st.usbConnected ? "bg-good-bg text-good-ink" : "bg-bad-bg text-bad-ink"}`;
+    usbBadge.className = `min-h-[44px] px-3 rounded-[10px] bg-surface text-xs font-medium flex items-center gap-2 ${st.usbConnected ? "text-ink" : "text-bad-ink"}`;
+    if (usbDot) usbDot.className = `w-2 h-2 rounded-full shrink-0 ${st.usbConnected ? "bg-good-ink" : "bg-bad-ink"}`;
     byId("usb-label").textContent = st.usbConnected ? "CH341A Terhubung" : "CH341A Terputus";
   }
   const sel = byId("chip-select");
@@ -75,7 +77,7 @@ function renderHeader(st) {
     if (chipsKey !== lastChipsKey) {
       lastChipsKey = chipsKey;
       sel.innerHTML = st.chips.length === 0
-        ? `<option value="">Belum ada chip terdeteksi</option>`
+        ? `<option value="">Belum terdeteksi</option>`
         : st.chips.map((c) => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
       sel.value = st.selectedChip;
     }
@@ -84,21 +86,21 @@ function renderHeader(st) {
   const vBadge = byId("voltage-badge");
   if (!vBadge) return;
   const [cls, txt] = !st.chipInfo ? ["bg-elevated text-subtle", "N/A"]
-    : isStandard3v3(st.chipInfo) ? ["bg-good-bg text-good-ink", `${st.chipInfo.voltage} (${st.chipInfo.size_kb} KB)`]
-    : ["bg-warn-bg text-warn-ink font-semibold", `PERHATIAN: ${st.chipInfo.voltage}`];
-  vBadge.className = `min-h-[36px] px-2.5 rounded-[8px] font-mono text-xs flex items-center ${cls}`;
+    : isStandard3v3(st.chipInfo) ? ["bg-elevated text-muted", `${st.chipInfo.voltage} · ${st.chipInfo.size_kb} KB`]
+    : ["bg-warn-bg text-warn-ink font-semibold", `PERHATIAN ${st.chipInfo.voltage}`];
+  vBadge.className = `min-h-[36px] px-2.5 rounded-[8px] font-mono text-xs tabular-nums flex items-center ${cls}`;
   vBadge.textContent = txt;
 }
 
 function renderTelemetry(st) {
   const s = st.summary;
-  byId("buf-source").textContent = s.loaded ? `Sumber: ${s.source_name}` : "Buffer: Kosong";
-  byId("buf-size").textContent = s.loaded ? `${fmtSize(s.size_bytes)} (${s.used_pct}% terisi)` : "0 B";
-  byId("buf-md5").textContent = s.loaded ? `MD5: ${s.md5}` : "MD5: -";
+  byId("buf-source").textContent = s.loaded ? s.source_name : "Belum ada buffer";
+  byId("buf-size").textContent = s.loaded ? `${fmtSize(s.size_bytes)} (${s.used_pct}%)` : "0 B";
+  byId("buf-md5").textContent = s.loaded ? `MD5 ${s.md5}` : "MD5 -";
   const badge = byId("buf-state-badge");
   if (badge) {
     const [cls, txt] = !s.loaded ? ["bg-elevated text-subtle font-medium", "Siaga"]
-      : s.dirty ? ["bg-warn-bg text-warn-ink font-semibold", "Dimodifikasi (Belum Simpan)"]
+      : s.dirty ? ["bg-warn-bg text-warn-ink font-semibold", "Dimodifikasi"]
       : !s.saved_backup ? ["bg-warn-bg text-warn-ink font-semibold", "Belum Backup"]
       : ["bg-good-bg text-good-ink font-medium", "Tersimpan"];
     badge.className = `px-2.5 py-1 rounded-[8px] text-xs ${cls}`;
@@ -108,12 +110,12 @@ function renderTelemetry(st) {
   if (wpEl) {
     wpEl.classList.toggle("hidden", !st.wpStatus);
     if (st.wpStatus) {
-      wpEl.className = `font-mono text-xs px-2 py-0.5 rounded-[8px] ${st.wpStatus.enabled ? "bg-warn-bg text-warn-ink" : "bg-good-bg text-good-ink"}`;
+      wpEl.className = `font-mono text-xs px-2.5 py-1 rounded-[8px] ${st.wpStatus.enabled ? "bg-warn-bg text-warn-ink font-semibold" : "bg-elevated text-muted"}`;
       wpEl.textContent = `WP: ${st.wpStatus.mode}`;
     }
   }
   byId("op-progress").value = st.progressPercent;
-  byId("op-stage").textContent = `${st.progressStage} (${Math.round(st.progressPercent)}%)`;
+  byId("op-stage").textContent = st.progressPercent > 0 ? `${st.progressStage} (${Math.round(st.progressPercent)}%)` : st.progressStage;
   const diffBanner = byId("diff-banner");
   const btnClear = byId("btn-clear-diff");
   if (diffBanner && btnClear) {
@@ -131,12 +133,12 @@ function renderAll(st) {
   renderTelemetry(st);
   document.querySelectorAll(".pass-btn").forEach((b) => {
     const on = Number(b.dataset.passes) === st.readPasses;
-    b.className = `pass-btn min-h-[36px] rounded-[8px] text-xs font-semibold font-mono cursor-pointer transition-colors ${on ? "bg-accent text-ink" : "bg-surface hover:bg-hover text-muted"}`;
+    b.className = `pass-btn min-h-[36px] rounded-[6px] text-xs font-medium font-mono cursor-pointer transition-colors ${on ? "bg-hover text-ink" : "bg-transparent hover:bg-surface text-subtle"}`;
   });
   byId("btn-read-label").textContent = st.readPasses === 1 ? "Read Chip (1x)" : `Safe Read (${st.readPasses}x MD5)`;
   document.querySelectorAll(".tab-btn").forEach((b) => {
     const on = b.dataset.tab === st.activeTab;
-    b.className = `tab-btn min-h-[44px] px-4 rounded-[8px] text-sm font-medium cursor-pointer transition-colors ${on ? "bg-accent text-ink" : "bg-transparent hover:bg-hover text-muted"}`;
+    b.className = `tab-btn min-h-[38px] px-4 rounded-[6px] text-sm font-medium cursor-pointer transition-colors ${on ? "bg-elevated text-ink" : "bg-transparent hover:bg-surface text-subtle"}`;
   });
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `panel-${st.activeTab}`));
   BUSY_IDS.forEach((id) => { const el = byId(id); if (el) el.disabled = st.busy; });
@@ -149,7 +151,7 @@ function renderAll(st) {
   if (toast) {
     toast.classList.toggle("hidden", !st.toast);
     if (st.toast) {
-      toast.className = `fixed bottom-16 right-4 z-50 pointer-events-none px-4 py-3 rounded-[12px] text-xs font-medium ${st.toast.tone === "warn" ? "bg-warn-bg text-warn-ink" : "bg-hover text-ink"}`;
+      toast.className = `fixed bottom-16 right-6 z-50 pointer-events-none px-4 py-3 rounded-[10px] text-xs font-medium ${st.toast.tone === "warn" ? "bg-warn-bg text-warn-ink" : "bg-hover text-ink"}`;
       toast.textContent = st.toast.message;
     }
   }

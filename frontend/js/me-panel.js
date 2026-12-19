@@ -14,47 +14,57 @@ export function renderMePanel(state, handlers) {
   lastMeRenderKey = renderKey;
 
   if (!state.summary.loaded) {
-    panel.innerHTML = `<p class="text-sm text-subtle">Muat file atau baca chip BIOS untuk menganalisis Intel Flash Descriptor (IFD/FREG2) dan Intel ME.</p>`;
+    panel.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center px-6 py-12">
+      <p class="text-sm font-medium text-muted m-0">Belum ada data Intel ME</p>
+      <p class="text-xs text-subtle mt-1 mb-0">Muat file atau baca chip BIOS untuk menganalisis Intel Flash Descriptor (IFD/FREG2) dan partisi ME.</p>
+    </div>`;
     return;
   }
 
   const me = state.summary.me;
   const hasFreg2 = me.ifd_valid && me.freg2_base !== null && me.freg2_limit !== null;
-  const rangeTxt = hasFreg2 ? `${fmtHex(me.freg2_base)} - ${fmtHex(me.freg2_limit)} (${me.size_kb} KB)` : "Tidak tersedia";
-  const statusTone = me.status.includes("Clean") ? "bg-good-bg text-good-ink" : me.found ? "bg-warn-bg text-warn-ink" : "bg-elevated text-muted";
+  const rangeTxt = hasFreg2 ? `${fmtHex(me.freg2_base)} - ${fmtHex(me.freg2_limit)}` : "Tidak tersedia";
+  const sizeTxt = hasFreg2 ? `${me.size_kb.toLocaleString("id-ID")} KB` : "-";
+  const statusTone = me.status.includes("Clean") ? "bg-good-bg text-good-ink" : me.found ? "bg-warn-bg text-warn-ink" : "bg-surface text-subtle";
 
-  panel.innerHTML = `<div class="flex flex-col gap-3 max-w-[840px]">
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-      <div class="rounded-[12px] bg-elevated p-3">
-        <p class="text-xs text-subtle m-0">Platform Deteksi</p>
-        <p class="text-sm font-semibold text-ink mt-1 mb-0">${escHtml(me.platform)}</p>
+  panel.innerHTML = `<div class="flex flex-col gap-3 max-w-[780px]">
+    <div class="rounded-[12px] bg-elevated p-4 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs text-subtle m-0">Platform Deteksi</p>
+          <p class="text-base font-semibold text-ink mt-0.5 mb-0">${escHtml(me.platform)}</p>
+        </div>
+        <span class="px-3 py-1 rounded-[8px] text-xs font-semibold ${statusTone}">${escHtml(me.status)}</span>
       </div>
-      <div class="rounded-[12px] bg-elevated p-3">
-        <p class="text-xs text-subtle m-0">Versi ME / CSME</p>
-        <p class="text-sm font-mono text-ink mt-1 mb-0">${escHtml(me.version)}</p>
-      </div>
-      <div class="rounded-[12px] ${statusTone} p-3">
-        <p class="text-xs opacity-80 m-0">Status Partisi</p>
-        <p class="text-sm font-semibold mt-1 mb-0">${escHtml(me.status)}</p>
-      </div>
-      <div class="rounded-[12px] bg-elevated p-3">
-        <p class="text-xs text-subtle m-0">Offset $FPT</p>
-        <p class="text-sm font-mono text-ink mt-1 mb-0">${escHtml(me.offset)}</p>
-      </div>
-      <div class="rounded-[12px] bg-elevated p-3 col-span-2">
-        <p class="text-xs text-subtle m-0">Rentang FREG2 (IFD)</p>
-        <p class="text-sm font-mono text-ink mt-1 mb-0 tabular-nums">${escHtml(rangeTxt)}</p>
+
+      <div class="grid grid-cols-2 gap-x-6 gap-y-3 pt-1">
+        <div>
+          <p class="text-xs text-subtle m-0">Versi ME / CSME</p>
+          <p class="text-sm font-mono text-ink mt-0.5 mb-0 tabular-nums">${escHtml(me.version)}</p>
+        </div>
+        <div>
+          <p class="text-xs text-subtle m-0">Offset $FPT</p>
+          <p class="text-sm font-mono text-ink mt-0.5 mb-0 tabular-nums">${escHtml(me.offset)}</p>
+        </div>
+        <div>
+          <p class="text-xs text-subtle m-0">Rentang FREG2 (IFD)</p>
+          <p class="text-sm font-mono text-ink mt-0.5 mb-0 tabular-nums">${escHtml(rangeTxt)}</p>
+        </div>
+        <div>
+          <p class="text-xs text-subtle m-0">Ukuran Region</p>
+          <p class="text-sm font-mono text-ink mt-0.5 mb-0 tabular-nums">${escHtml(sizeTxt)}</p>
+        </div>
       </div>
     </div>
 
-    <div class="rounded-[12px] bg-elevated p-3 flex flex-col gap-3">
-      <p class="text-xs text-muted m-0">Gunakan me_cleaner.py (Strip atau Soft Disable -S) untuk Intel Gen 2-8, atau Extract / Replace Donor ME Region untuk CSME Gen 9-14+.</p>
+    <div class="rounded-[12px] bg-bar p-4 flex flex-col gap-3">
+      <p class="text-xs text-muted m-0 leading-relaxed max-w-[62ch]">Intel Gen 2-8 gunakan Clean ME (me_cleaner.py). Laptop CSME Gen 9-14+ gunakan Extract atau Replace Donor ME pada slot FREG2.</p>
       <div class="flex flex-wrap gap-2">
-        <button id="me-btn-clean" type="button" ${state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[8px] bg-accent hover:bg-accent-hi text-ink text-xs font-semibold cursor-pointer transition-colors disabled:opacity-40">Clean ME (Strip / -S)</button>
-        <button id="me-btn-extract" type="button" ${!hasFreg2 || state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[8px] bg-surface hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors disabled:opacity-40">Extract ME Region (.bin)</button>
-        <button id="me-btn-replace" type="button" ${!hasFreg2 || state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[8px] bg-warn-bg hover:bg-warn text-warn-ink hover:text-canvas text-xs font-semibold cursor-pointer transition-colors disabled:opacity-40">Replace Donor ME (FREG2)</button>
+        <button id="me-btn-clean" type="button" ${state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-ink hover:bg-white text-canvas text-xs font-semibold cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Clean ME (Strip / -S)</button>
+        <button id="me-btn-extract" type="button" ${!hasFreg2 || state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Extract ME Region (.bin)</button>
+        <button id="me-btn-replace" type="button" ${!hasFreg2 || state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-elevated hover:bg-warn-bg text-warn-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Replace Donor ME (FREG2)</button>
       </div>
-      ${!hasFreg2 ? `<p class="text-xs text-subtle m-0">Extract &amp; Replace ME hanya aktif pada dump yang memiliki Intel Flash Descriptor (IFD/FREG2) valid.</p>` : ""}
+      ${!hasFreg2 ? `<p class="text-xs text-subtle m-0">Extract &amp; Replace ME aktif hanya pada dump dengan Intel Flash Descriptor (IFD/FREG2) valid.</p>` : ""}
     </div>
   </div>`;
 
@@ -69,7 +79,7 @@ export function renderMePanel(state, handlers) {
       const res = await handlers.runTask("Extract ME", () => invokeCmd("extract_me_region", { path }));
       if (!res) return;
       playSuccess();
-      appendLog(`ME Region diekstrak ke ${res.path} (${res.size_bytes} B, MD5 ${res.md5})`);
+      appendLog(`ME Region diekstrak: ${res.path} (${res.size_bytes} B, MD5 ${res.md5})`);
       showToast(`ME Region tersimpan (${Math.round(res.size_bytes / 1024)} KB)`, "info");
     } catch (err) {
       handlers.onError(normalizeError(err));
@@ -83,7 +93,7 @@ export function renderMePanel(state, handlers) {
       const donorPath = await openFileDialog({ title: "Pilih File Donor Clean ME (.bin)" });
       if (!donorPath) return;
       const ok = await askDialog(
-        `Ganti seluruh slot FREG2 (${rangeTxt}) dengan file donor:\n${donorPath}\n\nByte di luar FREG2 dijaga 100% utuh, sisa slot diisi 0xFF. Lanjutkan?`,
+        `Ganti seluruh slot FREG2 (${rangeTxt}, ${sizeTxt}) dengan file donor:\n${donorPath}\n\nByte di luar FREG2 dijaga 100% utuh, sisa slot diisi 0xFF. Lanjutkan?`,
         { title: "Konfirmasi Replace Donor ME", kind: "warning", okLabel: "Ganti ME Region", cancelLabel: "Batal" },
       );
       if (!ok) return;
