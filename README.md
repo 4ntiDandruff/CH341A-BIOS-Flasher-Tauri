@@ -60,7 +60,7 @@ CH341A-programer/
     ├── Cargo.toml / Cargo.lock / tauri.conf.json
     ├── capabilities/default.json
     ├── resources/ (chips.json, me_cleaner.py)
-    └── src/ (11 berkas Rust + tests/)
+    └── src/ (16 berkas Rust + tests/)
 ```
 
 ## Instalasi & Smoke Test

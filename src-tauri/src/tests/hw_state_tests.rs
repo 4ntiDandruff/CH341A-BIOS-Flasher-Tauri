@@ -188,3 +188,19 @@ fn test_audit_wp_flashrom_v16_length_dan_lookup_1v8_aman() {
         "chip 1.8V tak dikenal dilarang dipetakan ke 3.3V"
     );
 }
+
+#[test]
+fn test_platform_seam_defaults_dan_usb_id() {
+    use crate::platform::{flashrom_bin, new_command, python_bin, CH341A_USB_ID};
+
+    assert_eq!(CH341A_USB_ID, "1a86:5512");
+    if cfg!(target_os = "windows") {
+        assert_eq!(flashrom_bin(), "flashrom.exe");
+        assert_eq!(python_bin(), "python");
+    } else {
+        assert_eq!(flashrom_bin(), "flashrom");
+        assert_eq!(python_bin(), "python3");
+    }
+    assert_eq!(new_command(flashrom_bin()).get_program(), flashrom_bin());
+    assert_eq!(new_command(python_bin()).get_program(), python_bin());
+}

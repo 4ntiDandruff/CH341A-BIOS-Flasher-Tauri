@@ -8,12 +8,11 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::{BufRead, BufReader};
-use std::process::{Command, Stdio};
+use crate::platform::{check_ch341a_usb, flashrom_bin, new_command, CH341A_USB_ID};
+use std::process::Stdio;
 use std::sync::OnceLock;
 use std::time::Instant;
 use tauri::Emitter;
-
-const CH341A_USB_ID: &str = "1a86:5512";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DetectResult {
@@ -182,17 +181,14 @@ pub fn verify_multipass_md5(dumps: &[Vec<u8>]) -> Result<Vec<u8>, DiagnosticErro
 }
 
 pub fn check_usb_present() -> bool {
-    Command::new("lsusb")
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).contains(CH341A_USB_ID))
-        .unwrap_or(false)
+    check_ch341a_usb()
 }
 
 pub fn ensure_usb() -> Result<(), DiagnosticError> {
     if check_usb_present() {
         Ok(())
     } else {
-        Err(diagnose_err!("ERR_HW_NO_USB_0x101", "Programmer CH341A USB (1a86:5512) tidak terdeteksi", "lsusb: 1a86:5512 not found"))
+        Err(diagnose_err!("ERR_HW_NO_USB_0x101", "Programmer CH341A USB (1a86:5512) tidak terdeteksi", format!("usb({CH341A_USB_ID}): not found")))
     }
 }
 
@@ -203,7 +199,7 @@ pub fn selected_chip_or_err(state: &AppState) -> Result<String, DiagnosticError>
 }
 
 pub fn run_flashrom_raw(args: &[&str], allow_nonzero: bool) -> Result<(bool, String), DiagnosticError> {
-    let out = Command::new("flashrom").args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).output().map_err(|e| {
+    let out = new_command(flashrom_bin()).args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).output().map_err(|e| {
         diagnose_err!("ERR_FLASHROM_EXEC_0x104", "Gagal menjalankan binary flashrom", format!("args={:?}, err={}", args, e))
     })?;
     let combined = format!("{}\n{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)).trim().to_string();
@@ -223,7 +219,7 @@ pub fn run_flashrom_streaming(
 ) -> Result<String, DiagnosticError> {
     emit_log(window, &format!("Menjalankan: flashrom {}", args.join(" ")));
     emit_progress(window, p_start, stage);
-    let mut child = Command::new("flashrom").args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| {
+    let mut child = new_command(flashrom_bin()).args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| {
         diagnose_err!("ERR_FLASHROM_EXEC_0x104", "Gagal menjalankan flashrom", e.to_string())
     })?;
     let spawn_reader = |pipe: Box<dyn std::io::Read + Send>, win: tauri::Window, stg: String| {

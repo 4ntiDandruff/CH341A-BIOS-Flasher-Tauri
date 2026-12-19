@@ -5,7 +5,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
-use std::process::Command;
+use crate::platform::new_command;
 use std::sync::OnceLock;
 
 pub const IFD_FLVALSIG_U32: u32 = 0x0FF0_A55A;
@@ -221,8 +221,8 @@ pub fn clean_me_with_script(
     args.push("-O");
     args.push(&out_str);
 
-    let output = Command::new(python_bin).args(&args).output().map_err(|e| {
-        diagnose_err!("ERR_ME_SPAWN_FAIL_0x306", "Gagal menjalankan python3 untuk me_cleaner.py", format!("{}: {}", python_bin, e))
+    let output = new_command(python_bin).args(&args).output().map_err(|e| {
+        diagnose_err!("ERR_ME_SPAWN_FAIL_0x306", "Gagal menjalankan Python untuk me_cleaner.py", format!("{}: {}", python_bin, e))
     })?;
 
     if !output.status.success() {

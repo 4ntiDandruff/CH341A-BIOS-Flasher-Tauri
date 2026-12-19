@@ -152,6 +152,6 @@ Aplikasi ini bersifat stateless (tanpa database lokal). Aset data paling kritis 
 - **Single Programmer**: hanya mendukung `ch341a_spi` (`1a86:5512`); programmer lain (FT2232H, Bus Pirate, Dediprog) berada di luar lingkup.
 - **Batas Ukuran File**: file BIOS dibatasi keras `<= 64 MiB` dan ekspor log `<= 4 MiB` untuk menjaga pemakaian RAM tetap terkendali.
 - **Cakupan Intel ME**: `me_cleaner.py` (Strip / `-S`) efektif untuk Intel ME Gen 2-8; laptop modern CSME Gen 9-14+ memerlukan file donor ME bersih melalui fitur **Replace Donor ME (FREG2)**.
-- **Plafon `<300` Baris vs `cargo fmt --check`**: 4 modul padat (`lib.rs`, `flashrom.rs`, `dmi.rs`, `state.rs`) dijaga di bawah 300 baris; menjalankan `rustfmt` default pada keempat berkas tersebut akan melampaui 300 baris sehingga `cargo fmt --check` belum menjadi gate otomatis di `./scripts/check.sh`.
+- **Plafon `<300` Baris vs `cargo fmt --check`**: 3 modul padat (`flashrom.rs`, `dmi.rs`, `state.rs`) dijaga di bawah 300 baris; menjalankan `rustfmt` default pada ketiga berkas tersebut akan melampaui 300 baris sehingga `cargo fmt --check` belum menjadi gate otomatis di `./scripts/check.sh`.
 - **Distribusi & Update**: tidak ada auto-updater online; pembaruan dilakukan lewat GitHub Release `v3.0.1` (`.deb`/`.AppImage`) atau `cargo tauri build` lokal. Pengujian runtime utama difokuskan pada `.deb` Debian/Ubuntu x86_64.
 - **Backup On-Demand**: penyimpanan berkas backup `.bin` ke folder customer tetap diinisiasi oleh operator (tidak ada sinkronisasi cloud otomatis).
