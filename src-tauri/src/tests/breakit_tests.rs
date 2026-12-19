@@ -149,3 +149,8 @@ fn breakit_tolak_direktori_dan_dev_special_file() {
     assert_eq!(read_bounded_file("/dev/null", MAX_BIOS_BYTES, "ERR_IO_FILE_0x401").unwrap_err().code, "ERR_IO_FILE_0x401");
     assert_eq!(write_bounded_file("/tmp", b"data", MAX_LOG_BYTES).unwrap_err().code, "ERR_IO_FILE_0x401");
 }
+
+#[test]
+fn breakit_tolak_write_ke_dev_null() {
+    assert_eq!(write_bounded_file("/dev/null", b"bios", MAX_LOG_BYTES).unwrap_err().code, "ERR_IO_FILE_0x401");
+}

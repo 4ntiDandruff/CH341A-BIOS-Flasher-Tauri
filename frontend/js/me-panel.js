@@ -1,15 +1,14 @@
 import { playSuccess } from "./audio.js";
-import { appendLog, escHtml, fmtHex, getState, showToast } from "./store.js";
+import { appendLog, escHtml, fmtHex, getState, showToast, withDialogLock } from "./store.js";
 import { askDialog, invokeCmd, normalizeError, openFileDialog, saveFileDialog } from "./tauri-api.js";
 
 let lastMeRenderKey = "";
-let meDialogPending = false;
 
 export function renderMePanel(state, handlers) {
   const panel = document.getElementById("panel-me");
   if (!panel) return;
 
-  const renderKey = JSON.stringify([state.summary.loaded, state.summary.md5, state.busy]);
+  const renderKey = JSON.stringify([state.summary.loaded, state.summary.md5, state.busy, state.dialogOpen]);
   if (renderKey === lastMeRenderKey) return;
   lastMeRenderKey = renderKey;
 
@@ -23,6 +22,7 @@ export function renderMePanel(state, handlers) {
 
   const me = state.summary.me;
   const total = state.summary.size_bytes || 1;
+  const locked = state.busy || state.dialogOpen;
   const hasFreg2 = me.ifd_valid && me.freg2_base !== null && me.freg2_limit !== null;
   const rangeTxt = hasFreg2 ? `${fmtHex(me.freg2_base)} - ${fmtHex(me.freg2_limit)}` : "Tidak tersedia";
   const sizeTxt = hasFreg2 ? `${me.size_kb.toLocaleString("id-ID")} KB` : "-";
@@ -71,19 +71,19 @@ export function renderMePanel(state, handlers) {
     <div class="rounded-[12px] bg-well p-4 flex flex-col gap-3">
       <p class="text-xs text-muted m-0 leading-relaxed max-w-[64ch]">Intel Gen 2-8 gunakan Clean ME (me_cleaner.py). Laptop CSME Gen 9-14+ gunakan Extract atau Replace Donor ME pada slot FREG2.</p>
       <div class="flex flex-wrap gap-2">
-        <button id="me-btn-clean" type="button" ${state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-brand hover:bg-brand-hi text-on-brand text-xs font-semibold cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Clean ME (Strip / -S)</button>
-        <button id="me-btn-extract" type="button" ${!hasFreg2 || state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Extract ME Region (.bin)</button>
-        <button id="me-btn-replace" type="button" ${!hasFreg2 || state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-elevated hover:bg-warn-bg text-warn-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Replace Donor ME (FREG2)</button>
+        <button id="me-btn-clean" type="button" ${locked ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-brand hover:bg-brand-hi text-on-brand text-xs font-semibold cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Clean ME (Strip / -S)</button>
+        <button id="me-btn-extract" type="button" ${!hasFreg2 || locked ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Extract ME Region (.bin)</button>
+        <button id="me-btn-replace" type="button" ${!hasFreg2 || locked ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-elevated hover:bg-warn-bg text-warn-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Replace Donor ME (FREG2)</button>
       </div>
       ${!hasFreg2 ? `<p class="text-xs text-subtle m-0">Extract &amp; Replace ME aktif hanya pada dump dengan Intel Flash Descriptor (IFD/FREG2) valid.</p>` : ""}
     </div>
   </div>`;
 
-  document.getElementById("me-btn-clean")?.addEventListener("click", () => handlers.onOpenMeClean());
+  document.getElementById("me-btn-clean")?.addEventListener("click", () => {
+    if (!getState().busy && !getState().dialogOpen) handlers.onOpenMeClean();
+  });
 
-  document.getElementById("me-btn-extract")?.addEventListener("click", async () => {
-    if (getState().busy || meDialogPending) return;
-    meDialogPending = true;
+  document.getElementById("me-btn-extract")?.addEventListener("click", () => withDialogLock(async () => {
     try {
       const path = await saveFileDialog({ title: "Simpan Ekstrak ME Region", defaultPath: "me_region_extract.bin" });
       if (!path) return;
@@ -92,14 +92,10 @@ export function renderMePanel(state, handlers) {
       playSuccess();
       appendLog(`ME Region diekstrak: ${res.path} (${res.size_bytes} B, MD5 ${res.md5})`);
       showToast(`ME Region tersimpan (${Math.round(res.size_bytes / 1024)} KB)`, "info");
-    } catch (err) {
-      handlers.onError(normalizeError(err));
-    } finally { meDialogPending = false; }
-  });
+    } catch (err) { handlers.onError(normalizeError(err)); }
+  }));
 
-  document.getElementById("me-btn-replace")?.addEventListener("click", async () => {
-    if (getState().busy || meDialogPending) return;
-    meDialogPending = true;
+  document.getElementById("me-btn-replace")?.addEventListener("click", () => withDialogLock(async () => {
     try {
       const donorPath = await openFileDialog({ title: "Pilih File Donor Clean ME (.bin)" });
       if (!donorPath) return;
@@ -113,9 +109,7 @@ export function renderMePanel(state, handlers) {
       playSuccess();
       appendLog(`ME Region diganti dari donor ${donorPath} (MD5 baru ${summary.md5})`);
       showToast("Donor ME berhasil dipasang ke buffer", "info");
-      handlers.onBufferUpdated(summary);
-    } catch (err) {
-      handlers.onError(normalizeError(err));
-    } finally { meDialogPending = false; }
-  });
+      await handlers.onBufferUpdated(summary);
+    } catch (err) { handlers.onError(normalizeError(err)); }
+  }));
 }

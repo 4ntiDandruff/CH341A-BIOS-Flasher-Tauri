@@ -204,3 +204,19 @@ fn test_platform_seam_defaults_dan_usb_id() {
     assert_eq!(new_command(flashrom_bin()).get_program(), flashrom_bin());
     assert_eq!(new_command(python_bin()).get_program(), python_bin());
 }
+
+#[test]
+fn test_audit_detect_no_chip_ch341a_dan_verify_does_not_match() {
+    let no_chip_out =
+        "flashrom v1.6.0\nUsing programmer \"CH341A\"\nNo EEPROM/flash device found.\n";
+    assert!(
+        parse_detect_output(no_chip_out).is_empty(),
+        "teks programmer CH341A saat No EEPROM found dilarang dianggap nama chip"
+    );
+    assert_eq!(
+        parse_verify_output("VERIFIED? Content DOES NOT MATCH")
+            .unwrap_err()
+            .code,
+        "ERR_VERIFY_MISMATCH_0x103"
+    );
+}

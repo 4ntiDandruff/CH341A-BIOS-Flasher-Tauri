@@ -204,3 +204,37 @@ fn test_msdm_kedua_ditemukan_jika_msdm_pertama_sampah() {
     let merged = inject_dmi_bytes(&bios, &target).expect("anchor MSDM kedua wajib ditemukan");
     assert_eq!(&merged[pos + 56..pos + 56 + key.len()], key);
 }
+
+#[test]
+fn test_overwrite_tolak_kosong_dan_non_ascii() {
+    let mut data = vec![b'A', b'B', b'C', b'D', 0x00];
+    assert_eq!(
+        overwrite_dmi_in_place(&mut data, 0, "ABCD", "")
+            .unwrap_err()
+            .code,
+        "ERR_DMI_OVERFLOW_0x204"
+    );
+    assert_eq!(
+        overwrite_dmi_in_place(&mut data, 0, "ABCD", "   ")
+            .unwrap_err()
+            .code,
+        "ERR_DMI_OVERFLOW_0x204"
+    );
+    assert_eq!(
+        overwrite_dmi_in_place(&mut data, 0, "ABCD", "A\nB")
+            .unwrap_err()
+            .code,
+        "ERR_DMI_OVERFLOW_0x204"
+    );
+    assert_eq!(
+        overwrite_dmi_in_place(&mut data, 0, "ABCD", "é")
+            .unwrap_err()
+            .code,
+        "ERR_DMI_OVERFLOW_0x204"
+    );
+    assert_eq!(
+        &data[0..4],
+        b"ABCD",
+        "buffer wajib tetap utuh saat validasi gagal"
+    );
+}

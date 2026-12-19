@@ -1,11 +1,10 @@
 import { playError, playSuccess } from "./audio.js";
-import { appendLog, getState, showToast } from "./store.js";
+import { appendLog, showToast, withDialogLock } from "./store.js";
 import { invokeCmd, normalizeError, openFileDialog, saveFileDialog } from "./tauri-api.js";
 
 let lastDiagnostic = null;
 let injectorOldPath = "";
 let injectorNewPath = "";
-let modalDialogPending = false;
 
 function enableLightDismissFallback() {
   if ("closedBy" in HTMLDialogElement.prototype) return;
@@ -81,9 +80,8 @@ export function initModals(handlers) {
     }
   });
 
-  document.getElementById("btn-bsod-save")?.addEventListener("click", async () => {
-    if (!lastDiagnostic || modalDialogPending) return;
-    modalDialogPending = true;
+  document.getElementById("btn-bsod-save")?.addEventListener("click", () => withDialogLock(async () => {
+    if (!lastDiagnostic) return;
     try {
       const path = await saveFileDialog({
         title: "Ekspor Diagnostic Log",
@@ -95,59 +93,59 @@ export function initModals(handlers) {
       showToast("Diagnostic log berhasil disimpan", "info");
     } catch (err) {
       showToast(normalizeError(err).message, "warn");
-    } finally { modalDialogPending = false; }
-  });
+    }
+  }));
 
   const btnOld = document.getElementById("btn-pick-old");
   const btnNew = document.getElementById("btn-pick-new");
 
-  btnOld?.addEventListener("click", async () => {
-    if (modalDialogPending) return;
-    modalDialogPending = true;
+  btnOld?.addEventListener("click", () => withDialogLock(async () => {
     try {
       const p = await openFileDialog({ title: "Pilih BIOS Lama (Sumber DMI)" });
       if (p) {
         injectorOldPath = p;
         btnOld.textContent = `1. BIOS Lama: ${p.split(/[\\/]/).pop()}`;
       }
-    } catch (err) { showBsod(err); } finally { modalDialogPending = false; }
-  });
+    } catch (err) { showBsod(err); }
+  }));
 
-  btnNew?.addEventListener("click", async () => {
-    if (modalDialogPending) return;
-    modalDialogPending = true;
+  btnNew?.addEventListener("click", () => withDialogLock(async () => {
     try {
       const p = await openFileDialog({ title: "Pilih BIOS Baru (Target)" });
       if (p) {
         injectorNewPath = p;
         btnNew.textContent = `2. BIOS Baru: ${p.split(/[\\/]/).pop()}`;
       }
-    } catch (err) { showBsod(err); } finally { modalDialogPending = false; }
-  });
+    } catch (err) { showBsod(err); }
+  }));
 
-  document.getElementById("btn-run-inject")?.addEventListener("click", async () => {
-    if (getState().busy) return;
+  document.getElementById("btn-run-inject")?.addEventListener("click", () => withDialogLock(async () => {
     if (!injectorOldPath || !injectorNewPath) {
       showToast("Pilih BIOS Lama dan BIOS Baru terlebih dahulu", "warn");
       return;
     }
+    const oldPath = injectorOldPath;
+    const newPath = injectorNewPath;
     try {
       document.getElementById("dlg-injector")?.close();
       const summary = await handlers.runTask("DMI Injector", () =>
-        invokeCmd("inject_dmi_files", { oldPath: injectorOldPath, newPath: injectorNewPath }),
+        invokeCmd("inject_dmi_files", { oldPath, newPath }),
       );
       if (!summary) return;
+      injectorOldPath = "";
+      injectorNewPath = "";
+      if (btnOld) btnOld.textContent = "1. Pilih BIOS Lama (Sumber DMI): Belum dipilih";
+      if (btnNew) btnNew.textContent = "2. Pilih BIOS Baru (Target): Belum dipilih";
       playSuccess();
       appendLog(`DMI Injector selesai -> buffer baru (${summary.size_bytes} B, MD5 ${summary.md5})`);
       showToast("DMI berhasil digabung ke buffer", "info");
-      handlers.onBufferUpdated(summary);
+      await handlers.onBufferUpdated(summary);
     } catch (err) {
       showBsod(err);
     }
-  });
+  }));
 
-  document.getElementById("btn-run-me-clean")?.addEventListener("click", async () => {
-    if (getState().busy) return;
+  document.getElementById("btn-run-me-clean")?.addEventListener("click", () => withDialogLock(async () => {
     const picked = document.querySelector('input[name="me-mode"]:checked');
     const mode = picked ? picked.value : "python_strip";
     try {
@@ -157,9 +155,9 @@ export function initModals(handlers) {
       playSuccess();
       appendLog(`Intel ME Clean (${mode}) selesai -> MD5 baru ${summary.md5}`);
       showToast("Intel ME berhasil dibersihkan di buffer", "info");
-      handlers.onBufferUpdated(summary);
+      await handlers.onBufferUpdated(summary);
     } catch (err) {
       showBsod(err);
     }
-  });
+  }));
 }

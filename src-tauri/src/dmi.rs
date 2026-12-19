@@ -225,12 +225,11 @@ pub fn overwrite_dmi_in_place(
         ));
     }
     let new_bytes = new_value.as_bytes();
+    if new_value.trim().is_empty() || !new_bytes.iter().all(|b| (0x20..=0x7E).contains(b)) {
+        return Err(diagnose_err!("ERR_DMI_OVERFLOW_0x204", "Nilai DMI wajib ASCII printable dan tidak boleh kosong", format!("offset: 0x{:X}", offset)));
+    }
     if new_bytes.len() > slot_len {
-        return Err(diagnose_err!(
-            "ERR_DMI_OVERFLOW_0x204",
-            format!("Nilai terlalu panjang: {} byte, slot asli hanya {} byte", new_bytes.len(), slot_len),
-            format!("offset: 0x{:X}, new_len: {}, slot_len: {}", offset, new_bytes.len(), slot_len)
-        ));
+        return Err(diagnose_err!("ERR_DMI_OVERFLOW_0x204", format!("Nilai terlalu panjang: {} byte, slot asli hanya {} byte", new_bytes.len(), slot_len), format!("offset: 0x{:X}, new_len: {}, slot_len: {}", offset, new_bytes.len(), slot_len)));
     }
     data[offset..offset + new_bytes.len()].copy_from_slice(new_bytes);
     data[offset + new_bytes.len()..offset + slot_len].fill(0x00);

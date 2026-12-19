@@ -7,7 +7,8 @@ use crate::hex::buffer_stats;
 use crate::me::{analyze_me_region, MeInfo};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
-use std::fs;
+use std::fs::{self, File};
+use std::io::Read;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -217,11 +218,15 @@ pub fn read_bounded_file(path: &str, max_bytes: usize, empty_err_code: &str) -> 
             format!("path: {}", trimmed)
         ));
     }
-    let data = fs::read(trimmed).map_err(|e| {
+    let mut data = Vec::with_capacity((meta.len() as usize).min(max_bytes));
+    File::open(trimmed).and_then(|f| f.take((max_bytes as u64).saturating_add(1)).read_to_end(&mut data)).map_err(|e| {
         diagnose_err!("ERR_IO_FILE_0x401", "Gagal membaca isi file", format!("{}: {}", trimmed, e))
     })?;
     if data.is_empty() {
         return Err(diagnose_err!(empty_err_code, "File kosong (0 byte)", format!("path: {}", trimmed)));
+    }
+    if data.len() > max_bytes {
+        return Err(diagnose_err!("ERR_IO_FILE_0x401", format!("Ukuran file melebihi batas {} byte", max_bytes), format!("path: {}", trimmed)));
     }
     Ok(data)
 }
@@ -238,8 +243,8 @@ pub fn write_bounded_file(path: &str, bytes: &[u8], max_bytes: usize) -> Result<
             format!("max_bytes: {}", max_bytes)
         ));
     }
-    if fs::metadata(trimmed).is_ok_and(|m| m.is_dir()) {
-        return Err(diagnose_err!("ERR_IO_FILE_0x401", "Path tujuan adalah direktori, bukan file", format!("path: {}", trimmed)));
+    if fs::metadata(trimmed).is_ok_and(|m| !m.is_file()) {
+        return Err(diagnose_err!("ERR_IO_FILE_0x401", "Path tujuan bukan berkas reguler (direktori/perangkat ditolak)", format!("path: {}", trimmed)));
     }
     fs::write(trimmed, bytes).map_err(|e| {
         diagnose_err!("ERR_IO_FILE_0x401", "Gagal menulis file ke disk", format!("{}: {}", trimmed, e))

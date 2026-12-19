@@ -94,11 +94,12 @@ pub fn parse_detect_output(combined: &str) -> Vec<String> {
             }
         }
     }
-    if chips.is_empty() {
+    if chips.is_empty() && !combined.to_lowercase().contains("no eeprom/flash device found") {
         let re_q = RE_Q.get_or_init(|| Regex::new(r#""([A-Z][A-Za-z0-9_.-]+\d+[A-Za-z0-9_./()-]*)""#).expect("r3"));
         for cap in re_q.captures_iter(combined) {
             let n = cap[1].trim().to_string();
-            if !chips.contains(&n) {
+            let low = n.to_ascii_lowercase();
+            if !low.starts_with("ch341a") && !chips.contains(&n) {
                 chips.push(n);
             }
         }
@@ -111,7 +112,7 @@ pub fn parse_verify_output(output: &str) -> Result<String, DiagnosticError> {
     let ok = upper.contains("VERIFIED")
         || upper.contains("VERIFICATION SUCCESSFUL")
         || (upper.contains("VERIFY") && upper.contains("SUCCESS"));
-    if ok && !upper.contains("FAILED") && !upper.contains("MISMATCH") {
+    if ok && !upper.contains("FAILED") && !upper.contains("MISMATCH") && !upper.contains("DOES NOT MATCH") {
         Ok("VERIFIED".to_string())
     } else {
         Err(diagnose_err!(
@@ -237,12 +238,13 @@ pub fn run_flashrom_streaming(
     };
     let out_h = child.stdout.take().map(|s| spawn_reader(Box::new(s), window.clone(), stage.to_string()));
     let err_h = child.stderr.take().map(|s| spawn_reader(Box::new(s), window.clone(), stage.to_string()));
-    let status = child.wait().map_err(|e| diagnose_err!("ERR_FLASHROM_EXEC_0x104", "Gagal menunggu flashrom", e.to_string()))?;
+    let wait_res = child.wait();
     let combined = format!(
         "{}\n{}",
         out_h.and_then(|h| h.join().ok()).unwrap_or_default(),
         err_h.and_then(|h| h.join().ok()).unwrap_or_default()
     ).trim().to_string();
+    let status = wait_res.map_err(|e| diagnose_err!("ERR_FLASHROM_EXEC_0x104", "Gagal menunggu flashrom", e.to_string()))?;
     if status.success() {
         emit_progress(window, p_end, stage);
         Ok(combined)
@@ -252,17 +254,22 @@ pub fn run_flashrom_streaming(
 }
 
 pub fn exec_read_multipass(chip: &str, passes: u8, window: &tauri::Window) -> Result<Vec<u8>, DiagnosticError> {
-    let mut dumps = Vec::with_capacity(passes as usize);
     let step = 100.0 / f64::from(passes);
+    let (mut first_dump, mut ref_hash) = (Vec::new(), String::new());
     for idx in 0..passes {
         let tmp = TempFile::new("bios_read", "bin").map_err(|e| diagnose_err!("ERR_IO_FILE_0x401", "Gagal membuat temp read", e.to_string()))?;
         let p_str = tmp.path_str();
         let stage = if passes == 1 { "Membaca Chip".to_string() } else { format!("Safe Read Pass {}/{}", idx + 1, passes) };
         let p0 = f64::from(idx) * step;
         run_flashrom_streaming(&["-p", "ch341a_spi", "-c", chip, "-r", &p_str], window, &stage, p0, p0 + step)?;
-        dumps.push(fs::read(tmp.path()).map_err(|e| diagnose_err!("ERR_IO_FILE_0x401", "Gagal membaca temp dump", e.to_string()))?);
+        let dump = fs::read(tmp.path()).map_err(|e| diagnose_err!("ERR_IO_FILE_0x401", "Gagal membaca temp dump", e.to_string()))?;
+        if dump.is_empty() { return Err(diagnose_err!("ERR_FLASHROM_EXEC_0x104", "Hasil baca chip kosong", format!("pass {} empty", idx + 1))); }
+        let h = md5_hex(&dump);
+        if idx == 0 { ref_hash = h; first_dump = dump; } else if h != ref_hash {
+            return Err(diagnose_err!("ERR_READ_UNSTABLE_0x108", format!("Safe Read tidak stabil: MD5 pass #{} berbeda dari pass #1", idx + 1), format!("pass1_md5={ref_hash}, pass{}_md5={h}", idx + 1)));
+        }
     }
-    verify_multipass_md5(&dumps)
+    if first_dump.is_empty() { Err(diagnose_err!("ERR_FLASHROM_EXEC_0x104", "Hasil baca chip kosong", "pass 1 empty")) } else { Ok(first_dump) }
 }
 
 pub fn exec_instant_flash(chip: &str, data: &[u8], window: &tauri::Window) -> Result<OpResult, DiagnosticError> {

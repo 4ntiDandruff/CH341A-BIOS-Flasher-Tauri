@@ -4,8 +4,11 @@ import { invokeCmd, normalizeError } from "./tauri-api.js";
 
 const HEX_HEADER = `<div class="sticky top-0 bg-well pb-2 mb-1 px-1 whitespace-pre text-dim select-none">OFFSET      00 01 02 03 04 05 06 07   08 09 0A 0B 0C 0D 0E 0F   ASCII</div>`;
 let lastHexRenderKey = "";
+let lastHexPageRef = null;
+let hexReqSeq = 0;
 
 export async function loadHexPage(offset = 0, onError = null) {
+  const seq = ++hexReqSeq;
   const st = getState();
   if (!st.summary.loaded) {
     setState({ hexPage: null, hexOffset: 0 });
@@ -14,8 +17,10 @@ export async function loadHexPage(offset = 0, onError = null) {
   const safeOffset = Math.max(0, Math.min(offset, Math.max(0, st.summary.size_bytes - 1)));
   try {
     const page = await invokeCmd("get_hex_page", { offset: safeOffset, limit: st.hexLimit });
+    if (seq !== hexReqSeq) return;
     setState({ hexOffset: page.offset, hexPage: page });
   } catch (err) {
+    if (seq !== hexReqSeq) return;
     if (onError) onError(normalizeError(err));
   }
 }
@@ -49,8 +54,9 @@ export function renderHexView(state) {
     state.lastSearchOffset,
     state.lastSearchLen,
   ]);
-  if (renderKey === lastHexRenderKey) return;
+  if (renderKey === lastHexRenderKey && page === lastHexPageRef) return;
   lastHexRenderKey = renderKey;
+  lastHexPageRef = page;
 
   if (!state.summary.loaded || !page) {
     const pinColor = state.selectedChip ? "text-good-ink" : state.usbConnected ? "text-brand" : "text-bad-ink";

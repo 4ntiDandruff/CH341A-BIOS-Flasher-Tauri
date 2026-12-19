@@ -1,6 +1,7 @@
 const initialState = {
   usbConnected: false,
   busy: false,
+  dialogOpen: false,
   activeTab: "hex",
   readPasses: 1,
   chips: [],
@@ -105,4 +106,14 @@ export function escHtml(s) {
 
 export function fmtHex(n) {
   return n === null || n === undefined ? "-" : `0x${Number(n).toString(16).toUpperCase().padStart(8, "0")}`;
+}
+
+export async function withDialogLock(fn) {
+  if (state.busy || state.dialogOpen) return undefined;
+  setState({ dialogOpen: true });
+  try {
+    return await fn();
+  } finally {
+    setState({ dialogOpen: false });
+  }
 }

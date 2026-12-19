@@ -220,3 +220,24 @@ fn test_freg2_tolak_base_nol_dan_prioritaskan_fpt_dalam_freg2() {
     let info = analyze_me_region(&bios);
     assert_eq!(info.offset, "0x00003010", "wajib pilih $FPT di dalam FREG2");
 }
+
+#[test]
+fn test_me_exact_slot_donor_dan_freg2_tanpa_fpt_tidak_nyasar() {
+    let bios = make_ifd_bios(0x20000, 0x10, 0x04, 0x03, 0x0A);
+    let mut exact_donor = vec![0x55u8; 0x8000];
+    exact_donor[0x10..0x14].copy_from_slice(b"$FPT");
+    let patched =
+        replace_me_bytes(&bios, &exact_donor).expect("donor tepat ukuran slot FREG2 wajib sukses");
+    assert_eq!(&patched[0x3000..0xB000], &exact_donor[..]);
+    assert_eq!(&patched[0xB000..], &bios[0xB000..]);
+
+    let mut wiped_me = make_ifd_bios(0x20000, 0x10, 0x04, 0x03, 0x0A);
+    wiped_me[0x3000..0xB000].fill(0xFF);
+    wiped_me[0x12000..0x12004].copy_from_slice(b"$FPT");
+    let info = analyze_me_region(&wiped_me);
+    assert!(
+        !info.found,
+        "FREG2 valid yang kosong dilarang nyasar ke $FPT di luar FREG2"
+    );
+    assert_eq!(info.status, "IFD Valid ($FPT Tidak Ditemukan)");
+}

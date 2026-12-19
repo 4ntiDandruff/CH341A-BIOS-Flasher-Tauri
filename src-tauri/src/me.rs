@@ -91,9 +91,10 @@ pub fn analyze_me_region(data: &[u8]) -> MeInfo {
     }
 
     // Prioritaskan $FPT di dalam rentang FREG2 valid agar tidak tertipu teks $FPT di luar region ME.
-    let fpt_pos = freg2
-        .and_then(|(b, l)| data[b..=l].windows(4).position(|w| w == b"$FPT").map(|rel| b + rel))
-        .or_else(|| data.windows(4).position(|w| w == b"$FPT"));
+    let fpt_pos = match freg2 {
+        Some((b, l)) => data[b..=l].windows(4).position(|w| w == b"$FPT").map(|rel| b + rel),
+        None => data.windows(4).position(|w| w == b"$FPT"),
+    };
 
     if let Some(pos) = fpt_pos {
         info.found = true;
@@ -172,7 +173,9 @@ pub fn replace_me_bytes(data: &[u8], donor: &[u8]) -> Result<Vec<u8>, Diagnostic
 
     let mut out = data.to_vec();
     out[base..base + donor.len()].copy_from_slice(donor);
-    out[base + donor.len()..=limit].fill(0xFF);
+    if base + donor.len() <= limit {
+        out[base + donor.len()..=limit].fill(0xFF);
+    }
     Ok(out)
 }
 

@@ -6,14 +6,14 @@ import { mountStaticIcons } from "./icons.js";
 import { renderMePanel } from "./me-panel.js";
 import { initModals, openAboutModal, openChangelogModal, openInjectorModal, openMeCleanModal, showBsod } from "./modals.js";
 import { gateHardwareAction } from "./preflight.js";
-import { appendLog, clearLogs, fmtSize, getState, setState, showToast, subscribe } from "./store.js";
-import { invokeCmd, listenEvent, openFileDialog, saveFileDialog } from "./tauri-api.js";
+import { appendLog, clearLogs, fmtSize, getState, setState, showToast, subscribe, withDialogLock } from "./store.js";
+import { invokeCmd, listenEvent, normalizeError, openFileDialog, saveFileDialog } from "./tauri-api.js";
 
 const byId = (id) => document.getElementById(id);
 const onClick = (id, fn) => byId(id)?.addEventListener("click", () => Promise.resolve().then(fn).catch(showBsod));
 const BUSY_IDS = [
   "btn-detect", "btn-read", "btn-write", "btn-verify", "btn-erase", "btn-blank", "btn-instant",
-  "btn-wp-check", "btn-wp-disable", "btn-load", "btn-backup", "btn-compare", "btn-open-injector", "btn-open-me",
+  "btn-wp-check", "btn-wp-disable", "btn-load", "btn-backup", "btn-compare", "btn-clear-diff", "btn-open-injector", "btn-open-me", "btn-log-save",
 ];
 const SIMPLE_HW_OPS = [
   ["btn-write", "write", "Write BIOS", "write_bios", true],
@@ -26,8 +26,6 @@ const WP_OPS = [
   ["btn-wp-check", "check_wp", "Cek Write-Protect", "check_wp"],
   ["btn-wp-disable", "disable_wp", "Buka Write-Protect", "disable_wp"],
 ];
-
-let dialogPending = false;
 
 async function runTask(label, fn) {
   if (getState().busy) return null;
@@ -84,7 +82,9 @@ function renderAll(st) {
       : `${st.logs.length} baris`;
   }
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `panel-${st.activeTab}`));
-  BUSY_IDS.forEach((id) => { const el = byId(id); if (el) el.disabled = st.busy; });
+  const locked = st.busy || st.dialogOpen;
+  BUSY_IDS.forEach((id) => { const el = byId(id); if (el) el.disabled = locked; });
+  document.querySelectorAll(".pass-btn").forEach((b) => { b.disabled = locked; });
   renderHexView(st);
   renderDmiPanel(st, { onBufferUpdated, onError: showBsod });
   renderMePanel(st, { onBufferUpdated, onError: showBsod, onOpenMeClean: openMeCleanModal, runTask });
@@ -100,16 +100,11 @@ function renderAll(st) {
   }
 }
 
-async function runExclusive(fn) {
-  if (getState().busy || dialogPending) return;
-  dialogPending = true;
-  try { await fn(); } finally { dialogPending = false; }
-}
-
 async function execHw(action, fn) {
-  let ok = false;
-  await runExclusive(async () => { ok = await gateHardwareAction(action, getState(), doBackupNow); });
-  if (ok) await fn();
+  await withDialogLock(async () => {
+    const ok = await gateHardwareAction(action, getState(), doBackupNow);
+    if (ok) await fn();
+  });
 }
 
 function applyTheme(name) {
@@ -129,9 +124,9 @@ function bindEvents() {
   document.querySelectorAll(".pass-btn").forEach((b) => b.addEventListener("click", () => setState({ readPasses: Number(b.dataset.passes) })));
   onClick("btn-about", openAboutModal);
   onClick("btn-changelog", openChangelogModal);
-  onClick("btn-open-injector", () => { if (!dialogPending) openInjectorModal(); });
-  onClick("btn-open-me", () => { if (!dialogPending) openMeCleanModal(); });
-  onClick("btn-backup", () => runExclusive(doBackupNow));
+  onClick("btn-open-injector", () => { if (!getState().busy && !getState().dialogOpen) openInjectorModal(); });
+  onClick("btn-open-me", () => { if (!getState().busy && !getState().dialogOpen) openMeCleanModal(); });
+  onClick("btn-backup", () => withDialogLock(doBackupNow));
   onClick("btn-log-clear", clearLogs);
   onClick("buf-md5", async () => {
     const md5 = getState().summary.md5;
@@ -143,14 +138,14 @@ function bindEvents() {
     if (btn) byId(btn.dataset.launch)?.click();
   });
   byId("chip-select")?.addEventListener("change", async (e) => {
-    if (!e.target.value) return;
+    if (!e.target.value || getState().busy || getState().dialogOpen) { e.target.value = getState().selectedChip; return; }
     try {
       const info = await invokeCmd("select_chip", { chip: e.target.value });
       setState({ selectedChip: e.target.value, chipInfo: info, wpStatus: null });
       appendLog(`Chip dipilih: ${e.target.value} (${info.voltage}, ${info.size_kb} KB)`);
     } catch (err) { e.target.value = getState().selectedChip; showBsod(err); }
   });
-  onClick("btn-detect", async () => {
+  onClick("btn-detect", () => withDialogLock(async () => {
     try {
       const res = await runTask("Detect Chip", () => invokeCmd("detect_chip"));
       if (!res) return;
@@ -158,8 +153,11 @@ function bindEvents() {
       playSuccess();
       appendLog(`Terdeteksi ${res.chips.length} kandidat chip. Aktif: ${res.selected} (${res.chip_info.voltage})`);
       showToast(`Chip terdeteksi: ${res.selected}`, "info");
-    } catch (err) { setState({ chips: [], selectedChip: "", chipInfo: null, wpStatus: null }); throw err; }
-  });
+    } catch (err) {
+      if (normalizeError(err).code !== "ERR_HW_BUSY_0x100") setState({ chips: [], selectedChip: "", chipInfo: null, wpStatus: null });
+      throw err;
+    }
+  }));
   onClick("btn-read", () => execHw("read", async () => {
     const passes = getState().readPasses;
     const summary = await runTask(`Read Chip (${passes}x)`, () => invokeCmd("read_bios", { passes }));
@@ -187,7 +185,7 @@ function bindEvents() {
       showToast(`Status WP: ${wp.mode}`, wp.enabled ? "warn" : "info");
     }));
   }
-  onClick("btn-load", () => runExclusive(async () => {
+  onClick("btn-load", () => withDialogLock(async () => {
     const path = await openFileDialog({ title: "Muat File BIOS (.bin / .rom)" });
     if (!path) return;
     const summary = await runTask("Muat File", () => invokeCmd("load_file", { path }));
@@ -197,7 +195,7 @@ function bindEvents() {
     showToast(`File dimuat: ${summary.source_name}`, "info");
     await onBufferUpdated(summary);
   }));
-  onClick("btn-compare", () => runExclusive(async () => {
+  onClick("btn-compare", () => withDialogLock(async () => {
     const path = await openFileDialog({ title: "Pilih File Pembanding (.bin)" });
     if (!path) return;
     const res = await runTask("Compare", () => invokeCmd("compare_file", { path }));
@@ -210,12 +208,12 @@ function bindEvents() {
     showToast(toastMsg, res.identical ? "info" : "warn");
     await loadHexPage(res.first_offset !== null ? Math.floor(res.first_offset / 16) * 16 : 0, showBsod);
   }));
-  onClick("btn-clear-diff", async () => {
+  onClick("btn-clear-diff", () => withDialogLock(async () => {
     await invokeCmd("clear_diff");
     setState({ compareResult: null });
-    await loadHexPage(getState().hexOffset, showBsod);
-  });
-  onClick("btn-log-save", () => runExclusive(async () => {
+    if (getState().summary.loaded) await loadHexPage(getState().hexOffset, showBsod);
+  }));
+  onClick("btn-log-save", () => withDialogLock(async () => {
     const content = getState().logs.join("\n") || "(log kosong)";
     const path = await saveFileDialog({ title: "Simpan Log Operasi", defaultPath: "bios_flasher_session.log", filters: [{ name: "Log", extensions: ["log", "txt"] }] });
     if (!path) return;
@@ -224,6 +222,7 @@ function bindEvents() {
   }));
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+      if (document.querySelector("dialog[open]") || !getState().summary.loaded) return;
       e.preventDefault();
       setState({ activeTab: "hex" });
       byId("hex-search-input")?.focus();
@@ -232,7 +231,15 @@ function bindEvents() {
 }
 
 async function pollUsb() {
+  if (getState().busy) return;
   try { const ok = await invokeCmd("check_usb"); if (ok !== getState().usbConnected) setState({ usbConnected: ok }); } catch { /* outside Tauri */ }
+}
+
+function scheduleUsbPoll() {
+  setTimeout(async () => {
+    await pollUsb();
+    scheduleUsbPoll();
+  }, 3000);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -249,6 +256,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       listenEvent("operation-log", (p) => appendLog(p.message)),
       pollUsb(),
     ]);
-    setInterval(pollUsb, 3000);
+    scheduleUsbPoll();
   }
 });

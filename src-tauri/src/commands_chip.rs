@@ -30,14 +30,14 @@ pub async fn detect_chip(
     run_blocking(move || {
         let state = app.state::<AppState>();
         let _lock = state.acquire_hw_lock()?;
-        ensure_usb()?;
-        emit_log(&window, "Mendeteksi chip SPI lewat CH341A...");
         let clear = || {
             if let Ok(mut g) = state.lock_inner() {
                 g.selected_chip = None;
                 g.chip_info = None;
             }
         };
+        ensure_usb().inspect_err(|_| clear())?;
+        emit_log(&window, "Mendeteksi chip SPI lewat CH341A...");
         let (_, raw) = run_flashrom_raw(&["-p", "ch341a_spi"], true).inspect_err(|_| clear())?;
         let chips = parse_detect_output(&raw);
         if chips.is_empty() {

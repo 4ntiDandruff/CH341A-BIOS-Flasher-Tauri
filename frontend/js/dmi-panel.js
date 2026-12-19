@@ -8,6 +8,7 @@ function fmtOff(off) {
 }
 
 let editingKey = null;
+let editingDraft = null;
 let savingEdit = false;
 let lastBufferMd5 = "";
 let lastDmiRenderKey = "";
@@ -19,9 +20,10 @@ export function renderDmiPanel(state, handlers, force = false) {
   if (state.summary.md5 !== lastBufferMd5) {
     lastBufferMd5 = state.summary.md5;
     editingKey = null;
+    editingDraft = null;
   }
 
-  const renderKey = JSON.stringify([state.summary.loaded, state.summary.md5, state.busy, editingKey, savingEdit]);
+  const renderKey = JSON.stringify([state.summary.loaded, state.summary.md5, state.busy, state.dialogOpen, editingKey, savingEdit]);
   if (!force && renderKey === lastDmiRenderKey) return;
   lastDmiRenderKey = renderKey;
 
@@ -43,7 +45,7 @@ export function renderDmiPanel(state, handlers, force = false) {
 
   const rowsHtml = rows.map((r) => {
     const found = r.val && r.val !== "Not Found";
-    const editable = found && r.off > 0 && !state.busy;
+    const editable = found && r.off > 0 && !state.busy && !state.dialogOpen;
     const isEditing = editingKey === r.key && editable;
 
     if (isEditing) {
@@ -53,7 +55,7 @@ export function renderDmiPanel(state, handlers, force = false) {
           <span class="text-xs font-mono text-subtle tabular-nums">${fmtOff(r.off)} · Maks ${r.val.length} byte</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="dmi-edit-input" type="text" value="${escHtml(r.val)}" maxlength="${r.val.length}" class="flex-1 min-w-[220px] min-h-[44px] px-3.5 rounded-[8px] bg-surface text-ink font-mono text-sm">
+          <input id="dmi-edit-input" type="text" value="${escHtml(editingDraft !== null ? editingDraft : r.val)}" maxlength="${r.val.length}" class="flex-1 min-w-[220px] min-h-[44px] px-3.5 rounded-[8px] bg-surface text-ink font-mono text-sm">
           <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-save="${r.key}" data-off="${r.off}" data-old="${escHtml(r.val)}" class="min-h-[44px] px-4 rounded-[8px] bg-brand hover:bg-brand-hi text-on-brand text-xs font-semibold cursor-pointer transition-colors">Simpan</button>
           <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-cancel="1" class="min-h-[44px] px-4 rounded-[8px] bg-surface hover:bg-hover text-muted hover:text-ink text-xs font-medium cursor-pointer transition-colors">Batal</button>
         </div>
@@ -106,32 +108,37 @@ export function renderDmiPanel(state, handlers, force = false) {
     }
     const editBtn = ev.target.closest("[data-dmi-edit]");
     if (editBtn) {
+      if (getState().busy || getState().dialogOpen) return;
       editingKey = editBtn.dataset.dmiEdit;
+      editingDraft = null;
       renderDmiPanel(getState(), handlers, true);
       document.getElementById("dmi-edit-input")?.focus();
       return;
     }
     if (ev.target.closest("[data-dmi-cancel]")) {
       editingKey = null;
+      editingDraft = null;
       renderDmiPanel(getState(), handlers, true);
       return;
     }
     const saveBtn = ev.target.closest("[data-dmi-save]");
     if (saveBtn) {
-      if (savingEdit) return;
+      if (savingEdit || getState().busy || getState().dialogOpen) return;
       const inp = document.getElementById("dmi-edit-input");
       if (!inp) return;
-      savingEdit = true;
-      renderDmiPanel(getState(), handlers, true);
       const newValue = inp.value;
       const oldValue = saveBtn.dataset.old || "";
       const offset = Number(saveBtn.dataset.off || 0);
+      editingDraft = newValue;
+      savingEdit = true;
+      renderDmiPanel(getState(), handlers, true);
       try {
         const summary = await invokeCmd("overwrite_dmi_value", { offset, oldValue, newValue });
         editingKey = null;
+        editingDraft = null;
         playSuccess();
         showToast("Nilai DMI diperbarui di buffer (belum ditulis ke chip)", "info");
-        handlers.onBufferUpdated(summary);
+        await handlers.onBufferUpdated(summary);
       } catch (err) {
         handlers.onError(normalizeError(err));
       } finally {
