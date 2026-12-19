@@ -9,8 +9,9 @@
 
 ## 1. Proses Aktif, Instalasi & Konfigurasi Runtime
 - **Jenis aplikasi**: Aplikasi desktop native Linux (on-demand, bukan daemon 24/7, tanpa server HTTP, tanpa database SQL).
-- **Biner terpasang**: `/usr/bin/bios-flasher` (paket dpkg `bios-flasher-professional` versi `3.0.0`).
-- **Desktop entry**: `/usr/share/applications/BIOS Flasher Professional.desktop`.
+- **Biner terpasang**: `/usr/bin/bios-flasher` (`14,8 MB`, paket dpkg `bios-flasher-professional` versi `3.0.0`).
+- **Desktop entry resmi**: `/usr/share/applications/BIOS Flasher Professional.desktop`.
+- **Data runtime WebKit2GTK**: `$HOME/.local/share/com.megapass.bios-flasher` (identifier `com.megapass.bios-flasher`).
 - **Direktori kerja repo**: jalankan seluruh perintah build dan verifikasi dari root repositori ini (`./`).
 - **Resource terbundel**: `src-tauri/resources/chips.json` (374 IC) dan `src-tauri/resources/me_cleaner.py`.
 - **Konfigurasi OS wajib**:
@@ -25,21 +26,38 @@
 bios-flasher
 ```
 
-### Build & Deploy Paket Produksi (`.deb` + `.AppImage`)
+### Deploy Cepat dari GitHub Release `v3.0.0` (Tanpa Kompilasi)
+```bash
+gh release download v3.0.0 \
+  -R 4ntiDandruff/CH341A-BIOS-Flasher-Tauri \
+  -p "BIOS-Flasher-Professional_3.0.0_amd64.deb" \
+  -p "SHA256SUMS.txt" \
+  -D /tmp/ch341a-install
+(cd /tmp/ch341a-install && sha256sum -c SHA256SUMS.txt --ignore-missing)
+sudo dpkg -i /tmp/ch341a-install/BIOS-Flasher-Professional_3.0.0_amd64.deb
+rm -rf /tmp/ch341a-install
+```
+
+### Build & Deploy dari Source (`.deb` + `.AppImage`)
 ```bash
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 ./scripts/check.sh
 cargo tauri build
 sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.0_amd64.deb"
 ```
-Jika hanya perlu membangun ulang paket `.deb` yang terpasang di Debian/Ubuntu:
+Jika hanya membangun ulang `.deb` Debian/Ubuntu:
 ```bash
 cargo tauri build --bundles deb
 sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.0_amd64.deb"
 ```
+Untuk membebaskan cache build Cargo (`~5,6 GB`) pasca-install tanpa memengaruhi `/usr/bin/bios-flasher`:
+```bash
+cargo clean --manifest-path src-tauri/Cargo.toml
+```
 
 ### Rollback Cepat
-- **Opsi A - Revert commit terbaru yang bermasalah pada `main`** (tanpa merusak riwayat git):
+- **Opsi A - Reinstall instan paket rilis stabil `v3.0.0` dari GitHub Release**: jalankan blok *Deploy Cepat dari GitHub Release `v3.0.0`* di atas (selesai dalam hitungan detik tanpa kompilasi).
+- **Opsi B - Revert commit terbaru yang bermasalah pada `main`** (tanpa merusak riwayat git):
   ```bash
   git log -n 5 --oneline
   git revert --no-edit HEAD
@@ -47,26 +65,28 @@ sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.
   ./scripts/check.sh && cargo tauri build --bundles deb
   sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.0_amd64.deb"
   ```
-- **Opsi B - Kembali darurat ke rilis stabil `v3.0.0` atau arsip `v2.2.7-legacy`** (di worktree sementara `/tmp/` agar `main` tetap aman):
+- **Opsi C - Checkout darurat tag arsip `v2.2.7-legacy`** (di worktree sementara `/tmp/` agar `main` tetap aman; versi lama membutuhkan Node.js/npm):
   ```bash
-  git worktree add /tmp/ch341a-rollback v3.0.0
-  # atau untuk arsip lama (membutuhkan Node.js/npm):
-  # git worktree add /tmp/ch341a-rollback v2.2.7-legacy
+  git worktree add /tmp/ch341a-rollback v2.2.7-legacy
   ```
 - **Verifikasi wajib pasca-rollback**:
   ```bash
-  dpkg -l bios-flasher-professional | tail -n 1
-  ./scripts/check.sh
+  dpkg -l bios-flasher-professional | grep -q "^ii" && echo "Paket terpasang OK"
+  ls -la /usr/bin/bios-flasher /etc/udev/rules.d/40-ch341a.rules
   ```
 
 ## 3. Cek Sehat & Lokasi Log
 
 ### Cek Sehat Cepat (Exit 0 = Sehat)
 ```bash
+dpkg -l bios-flasher-professional | grep -q "^ii"
+test -x /usr/bin/bios-flasher
+flashrom --version | head -n 2
+```
+Untuk verifikasi kode & 37 suite tes penuh (membuat ulang cache `src-tauri/target/debug` bila sebelumnya dibersihkan):
+```bash
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 ./scripts/check.sh
-dpkg -l bios-flasher-professional | grep -q "^ii"
-flashrom --version | head -n 2
 ```
 Keluaran normal: `[+] ALL CHECKS PASSED`, status paket `ii`, dan `flashrom v1.6.0` (atau lebih baru).
 
@@ -106,12 +126,12 @@ rm -f /tmp/bios_flasher_smoke.log
 - **Gejala**: `ERR_HW_NO_CHIP_0x102` (Chip SPI tidak terdeteksi padahal USB terhubung).
   - **Cek akar**: Pastikan posisi pin 1 klip SOIC-8 tidak terbalik, kaki IC bersih dari fluks, laptop mati total (baterai utama + CMOS dicabut 30 detik), dan adapter 1.8V terpasang untuk chip 1.8V.
   - **Pemulihan**: Bersihkan kaki IC dengan IPA 99%, pasang ulang klip atau lepas IC ke soket ZIF, lalu uji ulang `flashrom -p ch341a_spi`.
-- **Gejala**: `Safe Read (2x/3x MD5)` gagal karena hash antar-pass berbeda.
+- **Gejala**: `ERR_READ_UNSTABLE_0x108` (`Safe Read 2x/3x MD5` gagal karena hash antar-pass berbeda).
   - **Cek akar**: Koneksi klip SOIC-8 goyang atau ada kebocoran daya dari motherboard target.
   - **Pemulihan**: Jangan gunakan hasil dump parsial; lepas IC ke soket ZIF atau bersihkan kaki IC lalu ulangi `Safe Read (2x/3x)`.
-- **Gejala**: `Write` atau `Erase` gagal pada IC laptop OEM dengan error proteksi tulis.
+- **Gejala**: `ERR_WP_OPERATION_0x110` atau `Write`/`Erase` gagal pada IC laptop OEM karena proteksi tulis.
   - **Cek akar**: Klik **Cek WP** (atau jalankan `flashrom -p ch341a_spi -c "<NAMA_CHIP>" --wp-status`).
-  - **Pemulihan**: Klik **Buka WP** (`--wp-disable`) dari aplikasi lalu ulangi `Cek WP` hingga status menunjukkan `disabled` sebelum menulis.
+  - **Pemulihan**: Klik **Buka WP** (`--wp-disable`) dari aplikasi lalu ulangi `Cek WP` hingga status menunjukkan `disabled`; bila pin `#WP` ditarik LOW oleh papan, lepas IC ke soket ZIF.
 - **Gejala**: `ERR_ME_NO_IFD_0x308` saat Extract/Replace Donor ME.
   - **Cek akar**: Dump bukan firmware Intel ber-IFD valid (mis. AMD/EC/SPI sekunder) atau `FREG2` tidak valid (`base < 0x1000`).
   - **Pemulihan**: Verifikasi apakah IC yang dibaca adalah Main BIOS SPI (bukan EC/KBC SPI) dan cek tab `Intel ME`.
@@ -133,5 +153,5 @@ Aplikasi ini bersifat stateless (tanpa database lokal). Aset data paling kritis 
 - **Batas Ukuran File**: file BIOS dibatasi keras `<= 64 MiB` dan ekspor log `<= 4 MiB` untuk menjaga pemakaian RAM tetap terkendali.
 - **Cakupan Intel ME**: `me_cleaner.py` (Strip / `-S`) efektif untuk Intel ME Gen 2-8; laptop modern CSME Gen 9-14+ memerlukan file donor ME bersih melalui fitur **Replace Donor ME (FREG2)**.
 - **Plafon `<300` Baris vs `cargo fmt --check`**: 4 modul padat (`lib.rs`, `flashrom.rs`, `dmi.rs`, `state.rs`) dijaga di bawah 300 baris; menjalankan `rustfmt` default pada keempat berkas tersebut akan melampaui 300 baris sehingga `cargo fmt --check` belum menjadi gate otomatis di `./scripts/check.sh`.
-- **Distribusi & Update**: tidak ada auto-updater online; pembaruan dilakukan manual lewat `cargo tauri build` dan `dpkg -i`. Paket `.AppImage` dibangun otomatis namun pengujian runtime utama difokuskan pada paket `.deb` Debian/Ubuntu x86_64.
+- **Distribusi & Update**: tidak ada auto-updater online; pembaruan dilakukan lewat GitHub Release `v3.0.0` (`.deb`/`.AppImage`) atau `cargo tauri build` lokal. Pengujian runtime utama difokuskan pada `.deb` Debian/Ubuntu x86_64.
 - **Backup On-Demand**: penyimpanan berkas backup `.bin` ke folder customer tetap diinisiasi oleh operator (tidak ada sinkronisasi cloud otomatis).
