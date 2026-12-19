@@ -279,9 +279,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   bindEvents();
   renderAll(getState());
   if (window.__TAURI__?.event?.listen) {
-    await listenEvent("operation-progress", (p) => setState({ progressPercent: p.percent, progressStage: p.stage }));
-    await listenEvent("operation-log", (p) => appendLog(p.message));
-    await pollUsb();
+    await Promise.all([
+      listenEvent("operation-progress", (p) => setState({ progressPercent: p.percent, progressStage: p.stage })),
+      listenEvent("operation-log", (p) => appendLog(p.message)),
+      pollUsb(),
+    ]);
     setInterval(pollUsb, 3000);
   }
 });
