@@ -24,26 +24,26 @@ export function svgIcon(name, sizeClass = "w-4 h-4") {
   return `<svg class="${sizeClass} fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="${d}"/></svg>`;
 }
 
-export function soicChipSvg(sizeClass = "w-14 h-14", accentColor = "#38BDF8") {
+export function soicChipSvg(sizeClass = "w-14 h-14", pinClass = "text-brand") {
   return `<svg class="${sizeClass} shrink-0" viewBox="0 0 64 64" aria-hidden="true">
-    <rect x="6" y="16" width="8" height="4" rx="1.5" fill="#4E5262"/>
-    <rect x="6" y="25" width="8" height="4" rx="1.5" fill="#4E5262"/>
-    <rect x="6" y="35" width="8" height="4" rx="1.5" fill="#4E5262"/>
-    <rect x="6" y="44" width="8" height="4" rx="1.5" fill="#4E5262"/>
-    <rect x="50" y="16" width="8" height="4" rx="1.5" fill="#4E5262"/>
-    <rect x="50" y="25" width="8" height="4" rx="1.5" fill="#4E5262"/>
-    <rect x="50" y="35" width="8" height="4" rx="1.5" fill="#4E5262"/>
-    <rect x="50" y="44" width="8" height="4" rx="1.5" fill="#4E5262"/>
-    <rect x="14" y="10" width="36" height="44" rx="6" fill="#21242E"/>
-    <circle cx="22" cy="18" r="2.6" fill="${accentColor}"/>
-    <rect x="21" y="28" width="22" height="3.2" rx="1.6" fill="#98989F"/>
-    <rect x="21" y="35" width="14" height="2.8" rx="1.4" fill="#4E5262"/>
+    <rect x="6" y="16" width="8" height="4" rx="1.5" fill="var(--bf-chip-pin)"/>
+    <rect x="6" y="25" width="8" height="4" rx="1.5" fill="var(--bf-chip-pin)"/>
+    <rect x="6" y="35" width="8" height="4" rx="1.5" fill="var(--bf-chip-pin)"/>
+    <rect x="6" y="44" width="8" height="4" rx="1.5" fill="var(--bf-chip-pin)"/>
+    <rect x="50" y="16" width="8" height="4" rx="1.5" fill="var(--bf-chip-pin)"/>
+    <rect x="50" y="25" width="8" height="4" rx="1.5" fill="var(--bf-chip-pin)"/>
+    <rect x="50" y="35" width="8" height="4" rx="1.5" fill="var(--bf-chip-pin)"/>
+    <rect x="50" y="44" width="8" height="4" rx="1.5" fill="var(--bf-chip-pin)"/>
+    <rect x="14" y="10" width="36" height="44" rx="6" fill="var(--bf-chip-body)"/>
+    <circle cx="22" cy="18" r="2.8" class="${pinClass} fill-current"/>
+    <rect x="21" y="28" width="22" height="3.2" rx="1.6" fill="var(--bf-subtle)"/>
+    <rect x="21" y="35" width="14" height="2.8" rx="1.4" fill="var(--bf-dim)"/>
   </svg>`;
 }
 
 export function mountStaticIcons() {
   const brand = document.getElementById("brand-icon");
-  if (brand) brand.innerHTML = svgIcon("brand", "w-5 h-5");
+  if (brand) brand.innerHTML = svgIcon("brand", "w-6 h-6");
   const usb = document.getElementById("usb-icon");
   if (usb) usb.innerHTML = svgIcon("usb", "w-4 h-4");
   const devIcon = document.getElementById("device-chip-art");

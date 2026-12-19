@@ -2,7 +2,7 @@ import { soicChipSvg, svgIcon } from "./icons.js";
 import { escHtml, fmtHex, getState, setState, showToast } from "./store.js";
 import { invokeCmd, normalizeError } from "./tauri-api.js";
 
-const HEX_HEADER = `<div class="sticky top-0 bg-canvas pb-2 mb-1 px-1 whitespace-pre text-dim select-none">OFFSET      00 01 02 03 04 05 06 07   08 09 0A 0B 0C 0D 0E 0F   ASCII</div>`;
+const HEX_HEADER = `<div class="sticky top-0 bg-well pb-2 mb-1 px-1 whitespace-pre text-dim select-none">OFFSET      00 01 02 03 04 05 06 07   08 09 0A 0B 0C 0D 0E 0F   ASCII</div>`;
 let lastHexRenderKey = "";
 
 export async function loadHexPage(offset = 0, onError = null) {
@@ -53,14 +53,14 @@ export function renderHexView(state) {
   lastHexRenderKey = renderKey;
 
   if (!state.summary.loaded || !page) {
-    const pinColor = state.selectedChip ? "#4ADE80" : state.usbConnected ? "#38BDF8" : "#F87171";
+    const pinColor = state.selectedChip ? "text-good-ink" : state.usbConnected ? "text-brand" : "text-bad-ink";
     container.innerHTML = `<div class="h-full flex flex-col items-center justify-center px-6 py-8 font-sans">
       ${soicChipSvg("w-16 h-16", pinColor)}
       <h2 class="text-base font-semibold text-ink tracking-[-0.02em] mt-4 mb-1">Siap Memprogram SPI</h2>
       <p class="text-xs text-subtle m-0 mb-6 text-center max-w-[44ch]">Pilih langkah awal di bawah untuk membaca chip fisik atau memeriksa berkas firmware biner.</p>
       <div class="grid grid-cols-3 gap-2.5 w-full max-w-[540px]">
         <button type="button" data-launch="btn-detect" class="min-h-[84px] p-3.5 rounded-[12px] bg-surface hover:bg-elevated text-left flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-          <span class="text-accent">${svgIcon("chip", "w-5 h-5")}</span>
+          <span class="text-brand">${svgIcon("chip", "w-5 h-5")}</span>
           <span><strong class="block text-[13px] font-medium text-ink">1. Detect Chip</strong><span class="text-xs text-subtle">${state.selectedChip ? escHtml(state.selectedChip) : "Identifikasi IC"}</span></span>
         </button>
         <button type="button" data-launch="btn-read" class="min-h-[84px] p-3.5 rounded-[12px] bg-surface hover:bg-elevated text-left flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
@@ -97,7 +97,7 @@ export function renderHexView(state) {
         const absOff = row.offset + i;
         const isHit = hitStart !== null && absOff >= hitStart && absOff < hitStart + hitLen;
         const isDiff = Boolean(row.diff_mask[i]);
-        const cls = isHit ? "bg-accent text-canvas font-semibold rounded-[3px]"
+        const cls = isHit ? "bg-brand text-on-brand font-semibold rounded-[3px]"
           : isDiff ? "bg-warn-bg text-warn-ink font-semibold rounded-[3px]"
           : (b === "00" || b === "FF") ? "text-dim"
           : "text-ink";
@@ -108,7 +108,7 @@ export function renderHexView(state) {
     }
     const left = cells.slice(0, 8).join(" ");
     const right = cells.slice(8, 16).join(" ");
-    return `<div class="whitespace-pre px-1 rounded-[4px] hover:bg-surface"><span class="text-subtle">${addr}</span>    ${left}   ${right}   <span class="text-muted">${escHtml(row.ascii)}</span></div>`;
+    return `<div class="whitespace-pre px-1 rounded-[4px] hover:bg-elevated"><span class="text-subtle">${addr}</span>    ${left}   ${right}   <span class="text-muted">${escHtml(row.ascii)}</span></div>`;
   });
   container.innerHTML = HEX_HEADER + lines.join("");
 }

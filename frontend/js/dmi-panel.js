@@ -53,15 +53,15 @@ export function renderDmiPanel(state, handlers, force = false) {
           <span class="text-xs font-mono text-subtle tabular-nums">${fmtOff(r.off)} · Maks ${r.val.length} byte</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="dmi-edit-input" type="text" value="${escHtml(r.val)}" maxlength="${r.val.length}" class="flex-1 min-w-[220px] min-h-[44px] px-3.5 rounded-[8px] bg-canvas text-ink font-mono text-sm">
-          <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-save="${r.key}" data-off="${r.off}" data-old="${escHtml(r.val)}" class="min-h-[44px] px-4 rounded-[8px] bg-ink hover:bg-white text-canvas text-xs font-semibold cursor-pointer transition-colors">Simpan</button>
+          <input id="dmi-edit-input" type="text" value="${escHtml(r.val)}" maxlength="${r.val.length}" class="flex-1 min-w-[220px] min-h-[44px] px-3.5 rounded-[8px] bg-surface text-ink font-mono text-sm">
+          <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-save="${r.key}" data-off="${r.off}" data-old="${escHtml(r.val)}" class="min-h-[44px] px-4 rounded-[8px] bg-brand hover:bg-brand-hi text-on-brand text-xs font-semibold cursor-pointer transition-colors">Simpan</button>
           <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-cancel="1" class="min-h-[44px] px-4 rounded-[8px] bg-surface hover:bg-hover text-muted hover:text-ink text-xs font-medium cursor-pointer transition-colors">Batal</button>
         </div>
       </div>`;
     }
 
     if (!found) {
-      return `<div class="rounded-[10px] bg-bar px-4 py-2.5 flex items-center justify-between gap-4">
+      return `<div class="rounded-[10px] bg-well px-4 py-2.5 flex items-center justify-between gap-4">
         <span class="text-xs text-subtle">${escHtml(r.label)}</span>
         <span class="text-xs font-mono text-dim">Tidak ditemukan</span>
       </div>`;

@@ -68,13 +68,13 @@ function renderAll(st) {
   renderTelemetry(st);
   document.querySelectorAll(".pass-btn").forEach((b) => {
     const on = Number(b.dataset.passes) === st.readPasses;
-    b.className = `pass-btn min-h-[28px] px-2 rounded-[6px] text-xs font-medium font-mono cursor-pointer transition-colors ${on ? "bg-elevated text-ink" : "bg-transparent hover:bg-surface text-subtle"}`;
+    b.className = `pass-btn min-h-[28px] px-2 rounded-[6px] text-xs font-semibold font-mono cursor-pointer transition-colors ${on ? "bg-surface text-brand" : "bg-transparent hover:bg-hover text-subtle"}`;
   });
   byId("btn-read-label").textContent = st.readPasses === 1 ? "Read Chip (1x)" : `Safe Read (${st.readPasses}x MD5)`;
   document.querySelectorAll(".tab-btn").forEach((b) => {
     const on = b.dataset.tab === st.activeTab;
     b.dataset.active = on ? "true" : "false";
-    b.className = `tab-btn tab-indicator min-h-[44px] px-3.5 bg-transparent text-[13px] font-medium cursor-pointer transition-colors ${on ? "text-ink" : "text-subtle hover:text-ink"}`;
+    b.className = `tab-btn tab-indicator min-h-[44px] px-3.5 bg-transparent text-[13px] font-semibold cursor-pointer transition-colors ${on ? "text-brand" : "text-subtle hover:text-ink"}`;
   });
   const hint = byId("workspace-hint");
   if (hint) {
@@ -112,8 +112,20 @@ async function execHw(action, fn) {
   if (ok) await fn();
 }
 
+function applyTheme(name) {
+  const valid = ["light", "warm", "slate"].includes(name) ? name : "light";
+  if (valid === "light") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = valid;
+  try { localStorage.setItem("bf_theme", valid); } catch { /* ignore */ }
+  document.querySelectorAll(".theme-btn").forEach((b) => {
+    const on = b.dataset.themePick === valid;
+    b.className = `theme-btn min-h-[32px] px-2.5 rounded-[7px] text-xs cursor-pointer transition-colors ${on ? "bg-surface text-brand font-semibold" : "bg-transparent text-subtle hover:text-ink font-medium"}`;
+  });
+}
+
 function bindEvents() {
   document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => setState({ activeTab: b.dataset.tab })));
+  document.querySelectorAll(".theme-btn").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.themePick)));
   document.querySelectorAll(".pass-btn").forEach((b) => b.addEventListener("click", () => setState({ readPasses: Number(b.dataset.passes) })));
   onClick("btn-about", openAboutModal);
   onClick("btn-changelog", openChangelogModal);
@@ -224,6 +236,7 @@ async function pollUsb() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  applyTheme((() => { try { return localStorage.getItem("bf_theme") || "light"; } catch { return "light"; } })());
   mountStaticIcons();
   subscribe(renderAll);
   initHexView(showBsod);

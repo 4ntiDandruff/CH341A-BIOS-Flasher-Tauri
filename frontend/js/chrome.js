@@ -10,7 +10,7 @@ export function renderHeader(st) {
   const usbBadge = byId("usb-badge");
   const usbDot = byId("usb-dot");
   if (usbBadge) {
-    usbBadge.className = `min-h-[36px] px-2.5 rounded-[8px] bg-elevated text-xs font-medium flex items-center gap-2 ${st.usbConnected ? "text-ink" : "text-bad-ink"}`;
+    usbBadge.className = `min-h-[36px] px-2.5 rounded-[8px] text-xs font-medium flex items-center gap-2 ${st.usbConnected ? "bg-good-bg text-good-ink" : "bg-bad-bg text-bad-ink"}`;
     if (usbDot) usbDot.className = `w-2 h-2 rounded-full shrink-0 ${st.usbConnected ? "bg-good-ink" : "bg-bad-ink"}`;
     byId("usb-label").textContent = st.usbConnected ? "CH341A" : "Terputus";
   }
@@ -41,7 +41,7 @@ export function renderHeader(st) {
     rName.textContent = st.selectedChip || "CH341A SPI";
     rMeta.textContent = st.chipInfo ? `${st.chipInfo.voltage} · ${st.chipInfo.size_kb} KB` : (st.usbConnected ? "Siap deteksi IC" : "Hubungkan USB");
   }
-  const artColor = warnVolt ? "#FBBF24" : st.chipInfo ? "#4ADE80" : st.usbConnected ? "#38BDF8" : "#F87171";
+  const artColor = warnVolt ? "text-warn-ink" : st.chipInfo ? "text-good-ink" : st.usbConnected ? "text-brand" : "text-bad-ink";
   if (artColor !== lastDeviceArtColor) {
     lastDeviceArtColor = artColor;
     const art = byId("device-chip-art");
@@ -80,7 +80,7 @@ export function renderTelemetry(st) {
     const meW = mePct * 10;
     const gap = meW > 0 && dataPct > 0 ? 6 : 0;
     const dataW = Math.max(0, dataPct * 10 - gap);
-    byId("fw-map-bar").innerHTML = `<svg class="w-full h-full block" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">${meW > 0 ? `<rect x="0" y="0" width="${meW}" height="10" rx="5" fill="#FBBF24"/>` : ""}${dataW > 0 ? `<rect x="${meW + gap}" y="0" width="${dataW}" height="10" rx="5" fill="#38BDF8"/>` : ""}</svg>`;
+    byId("fw-map-bar").innerHTML = `<svg class="w-full h-full block" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">${meW > 0 ? `<rect x="0" y="0" width="${meW}" height="10" rx="5" fill="var(--bf-warn-ink)"/>` : ""}${dataW > 0 ? `<rect x="${meW + gap}" y="0" width="${dataW}" height="10" rx="5" fill="var(--bf-brand)"/>` : ""}</svg>`;
     byId("fw-map-legend").textContent = mePct > 0 ? `ME ${mePct}% · Data ${s.used_pct}%` : `Data ${s.used_pct}%`;
   }
   byId("op-progress").value = st.progressPercent;

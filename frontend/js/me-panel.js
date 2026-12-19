@@ -45,9 +45,9 @@ export function renderMePanel(state, handlers) {
           <span>Peta Slot FREG2 dalam Firmware</span>
           <span>${Math.round(widthPct)}% dari total BIOS</span>
         </div>
-        <div class="h-2.5 rounded-full bg-canvas overflow-hidden">
+        <div class="h-2.5 rounded-full bg-surface overflow-hidden">
           <svg class="w-full h-full block" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">
-            <rect x="${(startPct * 10).toFixed(1)}" y="0" width="${(widthPct * 10).toFixed(1)}" height="10" rx="5" fill="#FBBF24"/>
+            <rect x="${(startPct * 10).toFixed(1)}" y="0" width="${(widthPct * 10).toFixed(1)}" height="10" rx="5" fill="var(--bf-warn-ink)"/>
           </svg>
         </div>
       </div>` : ""}
@@ -68,10 +68,10 @@ export function renderMePanel(state, handlers) {
       </div>
     </div>
 
-    <div class="rounded-[12px] bg-bar p-4 flex flex-col gap-3">
+    <div class="rounded-[12px] bg-well p-4 flex flex-col gap-3">
       <p class="text-xs text-muted m-0 leading-relaxed max-w-[64ch]">Intel Gen 2-8 gunakan Clean ME (me_cleaner.py). Laptop CSME Gen 9-14+ gunakan Extract atau Replace Donor ME pada slot FREG2.</p>
       <div class="flex flex-wrap gap-2">
-        <button id="me-btn-clean" type="button" ${state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-ink hover:bg-white text-canvas text-xs font-semibold cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Clean ME (Strip / -S)</button>
+        <button id="me-btn-clean" type="button" ${state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-brand hover:bg-brand-hi text-on-brand text-xs font-semibold cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Clean ME (Strip / -S)</button>
         <button id="me-btn-extract" type="button" ${!hasFreg2 || state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Extract ME Region (.bin)</button>
         <button id="me-btn-replace" type="button" ${!hasFreg2 || state.busy ? "disabled" : ""} class="min-h-[44px] px-4 rounded-[10px] bg-elevated hover:bg-warn-bg text-warn-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Replace Donor ME (FREG2)</button>
       </div>

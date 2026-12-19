@@ -3,32 +3,116 @@
 @source "../js";
 
 @theme {
-  --color-canvas: #000000;
-  --color-bar: #0C0E13;
-  --color-surface: #14171F;
-  --color-elevated: #1E222D;
-  --color-hover: #292E3D;
-  --color-dim: #4E5365;
-  --color-ink: #F5F5F7;
-  --color-muted: #A6A8B1;
-  --color-subtle: #989AA5;
-  --color-accent: #38BDF8;
-  --color-accent-bg: #102436;
-  --color-success: #2EA043;
-  --color-warn: #D29922;
-  --color-danger: #DA3633;
-  --color-good-bg: #102A1E;
-  --color-good-ink: #4ADE80;
-  --color-warn-bg: #2B210E;
-  --color-warn-ink: #FBBF24;
-  --color-bad-bg: #2E1318;
-  --color-bad-ink: #F87171;
+  --color-canvas: var(--bf-canvas);
+  --color-bar: var(--bf-bar);
+  --color-surface: var(--bf-surface);
+  --color-well: var(--bf-well);
+  --color-elevated: var(--bf-elevated);
+  --color-hover: var(--bf-hover);
+  --color-dim: var(--bf-dim);
+  --color-ink: var(--bf-ink);
+  --color-muted: var(--bf-muted);
+  --color-subtle: var(--bf-subtle);
+  --color-brand: var(--bf-brand);
+  --color-brand-hi: var(--bf-brand-hi);
+  --color-on-brand: var(--bf-on-brand);
+  --color-accent: var(--bf-accent);
+  --color-accent-bg: var(--bf-accent-bg);
+  --color-success: #16A34A;
+  --color-warn: #D97706;
+  --color-danger: #DC2626;
+  --color-good-bg: var(--bf-good-bg);
+  --color-good-ink: var(--bf-good-ink);
+  --color-warn-bg: var(--bf-warn-bg);
+  --color-warn-ink: var(--bf-warn-ink);
+  --color-bad-bg: var(--bf-bad-bg);
+  --color-bad-ink: var(--bf-bad-ink);
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* Default: Cupertino Light Blue (segar, terang, teduh di mata, 100% solid matte) */
 :root {
+  color-scheme: light;
+  --bf-canvas: #E9EFF6;
+  --bf-bar: #F2F6FB;
+  --bf-surface: #FFFFFF;
+  --bf-well: #F4F7FB;
+  --bf-elevated: #E8EEF5;
+  --bf-hover: #DAE4F0;
+  --bf-dim: #97A5B8;
+  --bf-ink: #18202C;
+  --bf-muted: #49566A;
+  --bf-subtle: #5B697E;
+  --bf-brand: #0071E3;
+  --bf-brand-hi: #0062C4;
+  --bf-on-brand: #FFFFFF;
+  --bf-accent: #0066CC;
+  --bf-accent-bg: #DBEAFE;
+  --bf-good-bg: #DCFCE7;
+  --bf-good-ink: #15803D;
+  --bf-warn-bg: #FEF3C7;
+  --bf-warn-ink: #B45309;
+  --bf-bad-bg: #FEE2E2;
+  --bf-bad-ink: #B91C1C;
+  --bf-chip-body: #DCE5F0;
+  --bf-chip-pin: #8B9BB0;
+}
+
+/* Hangat: Paper Sage (krem hangat anti-silau + aksen emerald teal) */
+:root[data-theme="warm"] {
+  color-scheme: light;
+  --bf-canvas: #ECE7DC;
+  --bf-bar: #F4F0E8;
+  --bf-surface: #FCFBF7;
+  --bf-well: #F5F2EA;
+  --bf-elevated: #EAE4D7;
+  --bf-hover: #DED6C6;
+  --bf-dim: #9E9789;
+  --bf-ink: #1F2421;
+  --bf-muted: #4D5550;
+  --bf-subtle: #606963;
+  --bf-brand: #0F766E;
+  --bf-brand-hi: #115E59;
+  --bf-on-brand: #FFFFFF;
+  --bf-accent: #0F766E;
+  --bf-accent-bg: #DCEFE9;
+  --bf-good-bg: #DCFCE7;
+  --bf-good-ink: #166534;
+  --bf-warn-bg: #FEF3C7;
+  --bf-warn-ink: #92400E;
+  --bf-bad-bg: #FEE2E2;
+  --bf-bad-ink: #B91C1C;
+  --bf-chip-body: #E0D9CA;
+  --bf-chip-pin: #8F887A;
+}
+
+/* Teduh: Nord Slate Blue (redup berpigmen biru slate, BUKAN hitam pekat #000000) */
+:root[data-theme="slate"] {
   color-scheme: dark;
+  --bf-canvas: #192231;
+  --bf-bar: #1E293B;
+  --bf-surface: #253347;
+  --bf-well: #1B2536;
+  --bf-elevated: #304159;
+  --bf-hover: #3B4F6B;
+  --bf-dim: #647996;
+  --bf-ink: #EEF4FA;
+  --bf-muted: #B6C6DC;
+  --bf-subtle: #9BB0CC;
+  --bf-brand: #38BDF8;
+  --bf-brand-hi: #7DD3FC;
+  --bf-on-brand: #0B1929;
+  --bf-accent: #38BDF8;
+  --bf-accent-bg: #17344E;
+  --bf-good-bg: #143628;
+  --bf-good-ink: #4ADE80;
+  --bf-warn-bg: #3D2E14;
+  --bf-warn-ink: #FBBF24;
+  --bf-bad-bg: #3F1C22;
+  --bf-bad-ink: #FCA5A5;
+  --bf-chip-body: #304159;
+  --bf-chip-pin: #647996;
 }
 
 html {
@@ -42,12 +126,11 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-canvas);
-  color: var(--color-ink);
+  background-color: var(--bf-canvas);
+  color: var(--bf-ink);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
-  letter-spacing: 0.01em;
 }
 
 button, input, select, textarea {
@@ -56,11 +139,11 @@ button, input, select, textarea {
 }
 
 button:focus-visible, input:focus-visible, select:focus-visible {
-  background-color: var(--color-hover);
+  background-color: var(--bf-hover);
 }
 
 button:disabled, select:disabled {
-  opacity: 0.4;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
@@ -80,28 +163,28 @@ button:disabled, select:disabled {
   left: 12px;
   right: 12px;
   bottom: 0;
-  height: 2px;
+  height: 2.5px;
   border-radius: 2px;
-  background-color: var(--color-accent);
+  background-color: var(--bf-brand);
 }
 
 progress {
   appearance: none;
   width: 100%;
-  height: 5px;
+  height: 6px;
   border: 0;
   border-radius: 999px;
-  background-color: var(--color-elevated);
+  background-color: var(--bf-elevated);
   overflow: hidden;
 }
 
 progress::-webkit-progress-bar {
-  background-color: var(--color-elevated);
+  background-color: var(--bf-elevated);
   border-radius: 999px;
 }
 
 progress::-webkit-progress-value {
-  background-color: var(--color-accent);
+  background-color: var(--bf-brand);
   border-radius: 999px;
 }
 
@@ -109,7 +192,7 @@ dialog {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-ink);
+  color: var(--bf-ink);
   max-width: min(540px, calc(100vw - 32px));
   width: 100%;
   margin: auto;
@@ -120,7 +203,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.82);
+  background-color: rgba(15, 23, 42, 0.52);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -135,10 +218,6 @@ dialog::backdrop {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-elevated);
+  background: var(--bf-hover);
   border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-hover);
 }
