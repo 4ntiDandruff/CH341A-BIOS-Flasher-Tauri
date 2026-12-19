@@ -182,3 +182,22 @@ fn test_inject_dmi_fallback_msdm_key_only() {
     let out = inject_dmi_bytes(&old, &new).expect("fallback MSDM key harus sukses");
     assert_eq!(&out[0x510..0x52D], b"AAAAA-BBBBB-CCCCC-DDDDD-EEEEE");
 }
+
+#[test]
+fn test_msdm_kedua_ditemukan_jika_msdm_pertama_sampah() {
+    let mut bios = vec![0xFFu8; 0x30000];
+    bios[0x100..0x114].copy_from_slice(b"ACPI MSDM not loaded");
+    let pos = 0x10000;
+    bios[pos..pos + 4].copy_from_slice(b"MSDM");
+    bios[pos + 4..pos + 8].copy_from_slice(&0x55u32.to_le_bytes());
+    let key = b"VK7JG-NPHTM-C97JM-9MPGT-3V66T";
+    bios[pos + 56..pos + 56 + key.len()].copy_from_slice(key);
+
+    let info = extract_dmi_and_key(&bios);
+    assert_eq!(info.windows_key, "VK7JG-NPHTM-C97JM-9MPGT-3V66T");
+    assert_eq!(info.windows_key_offset, pos + 56);
+
+    let target = vec![0x11u8; 0x30000];
+    let merged = inject_dmi_bytes(&bios, &target).expect("anchor MSDM kedua wajib ditemukan");
+    assert_eq!(&merged[pos + 56..pos + 56 + key.len()], key);
+}

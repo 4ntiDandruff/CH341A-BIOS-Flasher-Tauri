@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+use std::sync::OnceLock;
 
 pub const IFD_FLVALSIG_U32: u32 = 0x0FF0_A55A;
 
@@ -57,19 +58,21 @@ pub fn parse_ifd_freg2(data: &[u8]) -> Option<(usize, usize)> {
     let ifd_pos = find_ifd_pos(data)?;
     let flmap0 = read_u32_le(data, ifd_pos + 4)?;
     let frba = (((flmap0 >> 16) & 0xFF) as usize) * 0x10;
-    let freg2_off = if frba > 0 && frba + 12 <= data.len() {
-        frba + 8
-    } else {
-        0x48
-    };
+    let freg2_off = if frba > 0 && frba + 12 <= data.len() { frba + 8 } else { 0x48 };
     let freg2 = read_u32_le(data, freg2_off)?;
     let base = ((freg2 & 0x7FFF) as usize) * 0x1000;
     let limit = (((freg2 >> 16) & 0x7FFF) as usize) * 0x1000 + 0xFFF;
-    if base < limit && limit < data.len() {
+    // Region ME tidak pernah menimpa IFD 4 KB pertama (0x0000..0x0FFF).
+    if base >= 0x1000 && base < limit && limit < data.len() {
         Some((base, limit))
     } else {
         None
     }
+}
+
+fn re_me_ver() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"\b(\d{1,2}\.\d{1,2}\.\d{1,2}\.\d{4})\b").expect("me ver"))
 }
 
 pub fn analyze_me_region(data: &[u8]) -> MeInfo {
@@ -87,13 +90,14 @@ pub fn analyze_me_region(data: &[u8]) -> MeInfo {
         info.size_kb = (limit - base + 1) / 1024;
     }
 
-    if let Some(pos) = data.windows(4).position(|w| w == b"$FPT") {
+    // Prioritaskan $FPT di dalam rentang FREG2 valid agar tidak tertipu teks $FPT di luar region ME.
+    let fpt_pos = freg2
+        .and_then(|(b, l)| data[b..=l].windows(4).position(|w| w == b"$FPT").map(|rel| b + rel))
+        .or_else(|| data.windows(4).position(|w| w == b"$FPT"));
+
+    if let Some(pos) = fpt_pos {
         info.found = true;
-        info.platform = if info.ifd_valid {
-            "Intel IFD".to_string()
-        } else {
-            "Intel ME (No IFD)".to_string()
-        };
+        info.platform = if info.ifd_valid { "Intel IFD" } else { "Intel ME (No IFD)" }.to_string();
         info.offset = format!("0x{:08X}", pos);
 
         let end = (pos + 512).min(data.len());
@@ -101,8 +105,7 @@ pub fn analyze_me_region(data: &[u8]) -> MeInfo {
             .iter()
             .map(|&b| if (0x20..=0x7E).contains(&b) { b as char } else { ' ' })
             .collect();
-        let re_ver = Regex::new(r"\b(\d{1,2}\.\d{1,2}\.\d{1,2}\.\d{4})\b").expect("me ver regex");
-        info.version = re_ver
+        info.version = re_me_ver()
             .find(&ascii)
             .map(|m| m.as_str().to_string())
             .unwrap_or_else(|| "Intel ME (Generic)".to_string());
@@ -147,11 +150,7 @@ pub fn replace_me_bytes(data: &[u8], donor: &[u8]) -> Result<Vec<u8>, Diagnostic
     if donor.is_empty() || donor.len() > slot_size {
         return Err(diagnose_err!(
             "ERR_ME_DONOR_INVALID_0x309",
-            format!(
-                "Ukuran donor ME tidak valid: {} byte (slot FREG2: {} byte)",
-                donor.len(),
-                slot_size
-            ),
+            format!("Ukuran donor ME tidak valid: {} byte (slot FREG2: {} byte)", donor.len(), slot_size),
             format!("donor_len: {}, slot_size: {}", donor.len(), slot_size)
         ));
     }
@@ -173,9 +172,7 @@ pub fn replace_me_bytes(data: &[u8], donor: &[u8]) -> Result<Vec<u8>, Diagnostic
 
     let mut out = data.to_vec();
     out[base..base + donor.len()].copy_from_slice(donor);
-    for b in &mut out[base + donor.len()..=limit] {
-        *b = 0xFF;
-    }
+    out[base + donor.len()..=limit].fill(0xFF);
     Ok(out)
 }
 
@@ -186,11 +183,7 @@ pub fn clean_me_with_script(
     script_path: &Path,
 ) -> Result<Vec<u8>, DiagnosticError> {
     if data.is_empty() {
-        return Err(diagnose_err!(
-            "ERR_BUFFER_EMPTY_0x106",
-            "Buffer BIOS kosong - Read atau Load File terlebih dahulu",
-            "data_len: 0"
-        ));
+        return Err(diagnose_err!("ERR_BUFFER_EMPTY_0x106", "Buffer BIOS kosong - Read atau Load File terlebih dahulu", "data_len: 0"));
     }
     let soft_flag = match mode {
         "python_strip" => false,
@@ -211,12 +204,10 @@ pub fn clean_me_with_script(
         ));
     }
 
-    let tin = TempFile::with_data("me_in", "bin", data).map_err(|e| {
-        diagnose_err!("ERR_ME_TEMP_IO_0x303", "Gagal menulis temp input ME", e.to_string())
-    })?;
-    let tout = TempFile::new("me_out", "bin").map_err(|e| {
-        diagnose_err!("ERR_ME_TEMP_IO_0x303", "Gagal membuat temp output ME", e.to_string())
-    })?;
+    let tin = TempFile::with_data("me_in", "bin", data)
+        .map_err(|e| diagnose_err!("ERR_ME_TEMP_IO_0x303", "Gagal menulis temp input ME", e.to_string()))?;
+    let tout = TempFile::new("me_out", "bin")
+        .map_err(|e| diagnose_err!("ERR_ME_TEMP_IO_0x303", "Gagal membuat temp output ME", e.to_string()))?;
 
     let script_str = script_path.to_string_lossy().into_owned();
     let in_str = tin.path_str();
@@ -231,11 +222,7 @@ pub fn clean_me_with_script(
     args.push(&out_str);
 
     let output = Command::new(python_bin).args(&args).output().map_err(|e| {
-        diagnose_err!(
-            "ERR_ME_SPAWN_FAIL_0x306",
-            "Gagal menjalankan python3 untuk me_cleaner.py",
-            format!("{}: {}", python_bin, e)
-        )
+        diagnose_err!("ERR_ME_SPAWN_FAIL_0x306", "Gagal menjalankan python3 untuk me_cleaner.py", format!("{}: {}", python_bin, e))
     })?;
 
     if !output.status.success() {
@@ -248,15 +235,10 @@ pub fn clean_me_with_script(
         ));
     }
 
-    let cleaned = fs::read(tout.path()).map_err(|e| {
-        diagnose_err!("ERR_ME_READ_OUT_0x304", "Gagal membaca hasil output ME Cleaner", e.to_string())
-    })?;
+    let cleaned = fs::read(tout.path())
+        .map_err(|e| diagnose_err!("ERR_ME_READ_OUT_0x304", "Gagal membaca hasil output ME Cleaner", e.to_string()))?;
     if cleaned.is_empty() {
-        return Err(diagnose_err!(
-            "ERR_ME_READ_OUT_0x304",
-            "Output hasil ME Cleaner kosong (0 byte)",
-            format!("mode: {}", mode)
-        ));
+        return Err(diagnose_err!("ERR_ME_READ_OUT_0x304", "Output hasil ME Cleaner kosong (0 byte)", format!("mode: {}", mode)));
     }
     Ok(cleaned)
 }

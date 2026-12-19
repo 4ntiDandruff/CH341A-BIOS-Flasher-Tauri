@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 pub const MAX_BIOS_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_LOG_BYTES: usize = 2 * 1024 * 1024;
@@ -31,6 +31,13 @@ pub struct BufferSummary {
     pub diff_count: usize,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BackupResult {
+    pub path: String,
+    pub md5: String,
+    pub size_bytes: usize,
+}
+
 #[derive(Default)]
 pub struct BufferState {
     pub data: Vec<u8>,
@@ -49,13 +56,7 @@ pub struct BufferState {
 }
 
 impl BufferState {
-    pub fn replace_buffer(
-        &mut self,
-        data: Vec<u8>,
-        source_name: String,
-        saved_backup: bool,
-        dirty: bool,
-    ) {
+    pub fn replace_buffer(&mut self, data: Vec<u8>, source_name: String, saved_backup: bool, dirty: bool) {
         self.data = data;
         self.source_name = source_name;
         self.saved_backup = saved_backup;
@@ -141,7 +142,7 @@ impl Drop for HardwareLock<'_> {
 pub struct AppState {
     pub busy: AtomicBool,
     pub inner: Mutex<BufferState>,
-    pub chip_db: Mutex<Option<HashMap<String, ChipRecord>>>,
+    pub chip_db: Mutex<Option<Arc<HashMap<String, ChipRecord>>>>,
 }
 
 impl AppState {
@@ -166,27 +167,32 @@ impl AppState {
         })
     }
 
-    pub fn chip_db(&self, app: &tauri::AppHandle) -> HashMap<String, ChipRecord> {
+    pub fn require_buf(&self) -> Result<Vec<u8>, DiagnosticError> {
+        let g = self.lock_inner()?;
+        if g.data.is_empty() {
+            return Err(diagnose_err!("ERR_BUFFER_EMPTY_0x106", "Buffer BIOS kosong - Read atau Load File terlebih dahulu", "buffer_len: 0"));
+        }
+        Ok(g.data.clone())
+    }
+
+    pub fn chip_db(&self, app: &tauri::AppHandle) -> Arc<HashMap<String, ChipRecord>> {
         if let Ok(mut guard) = self.chip_db.lock() {
             if let Some(db) = guard.as_ref() {
-                return db.clone();
+                return Arc::clone(db);
             }
             if let Some(path) = resolve_resource(app, "chips.json") {
                 if let Ok(loaded) = load_chip_db(&path) {
-                    *guard = Some(loaded.clone());
-                    return loaded;
+                    let arc = Arc::new(loaded);
+                    *guard = Some(Arc::clone(&arc));
+                    return arc;
                 }
             }
         }
-        HashMap::new()
+        Arc::new(HashMap::new())
     }
 }
 
-pub fn read_bounded_file(
-    path: &str,
-    max_bytes: usize,
-    empty_err_code: &str,
-) -> Result<Vec<u8>, DiagnosticError> {
+pub fn read_bounded_file(path: &str, max_bytes: usize, empty_err_code: &str) -> Result<Vec<u8>, DiagnosticError> {
     let trimmed = path.trim();
     if trimmed.is_empty() {
         return Err(diagnose_err!("ERR_IO_FILE_0x401", "Path file kosong", "path: empty"));
@@ -194,12 +200,15 @@ pub fn read_bounded_file(
     let meta = fs::metadata(trimmed).map_err(|e| {
         diagnose_err!("ERR_IO_FILE_0x401", "Gagal mengakses file", format!("{}: {}", trimmed, e))
     })?;
-    if meta.len() == 0 {
+    if !meta.is_file() {
         return Err(diagnose_err!(
-            empty_err_code,
-            "File kosong (0 byte) tidak valid",
+            "ERR_IO_FILE_0x401",
+            "Target bukan berkas reguler (direktori atau perangkat khusus ditolak)",
             format!("path: {}", trimmed)
         ));
+    }
+    if meta.len() == 0 {
+        return Err(diagnose_err!(empty_err_code, "File kosong (0 byte) tidak valid", format!("path: {}", trimmed)));
     }
     if meta.len() > max_bytes as u64 {
         return Err(diagnose_err!(
@@ -217,11 +226,7 @@ pub fn read_bounded_file(
     Ok(data)
 }
 
-pub fn write_bounded_file(
-    path: &str,
-    bytes: &[u8],
-    max_bytes: usize,
-) -> Result<(), DiagnosticError> {
+pub fn write_bounded_file(path: &str, bytes: &[u8], max_bytes: usize) -> Result<(), DiagnosticError> {
     let trimmed = path.trim();
     if trimmed.is_empty() {
         return Err(diagnose_err!("ERR_IO_FILE_0x401", "Path tujuan simpan kosong", "path: empty"));
@@ -232,6 +237,9 @@ pub fn write_bounded_file(
             format!("Ukuran data tidak valid untuk disimpan: {} byte", bytes.len()),
             format!("max_bytes: {}", max_bytes)
         ));
+    }
+    if fs::metadata(trimmed).is_ok_and(|m| m.is_dir()) {
+        return Err(diagnose_err!("ERR_IO_FILE_0x401", "Path tujuan adalah direktori, bukan file", format!("path: {}", trimmed)));
     }
     fs::write(trimmed, bytes).map_err(|e| {
         diagnose_err!("ERR_IO_FILE_0x401", "Gagal menulis file ke disk", format!("{}: {}", trimmed, e))
@@ -244,21 +252,4 @@ pub fn basename_of(path: &str) -> String {
         .map(|s| s.to_string_lossy().into_owned())
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "bios.bin".to_string())
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct BackupResult {
-    pub path: String,
-    pub md5: String,
-    pub size_bytes: usize,
-}
-
-impl AppState {
-    pub fn require_buf(&self) -> Result<Vec<u8>, DiagnosticError> {
-        let g = self.lock_inner()?;
-        if g.data.is_empty() {
-            return Err(diagnose_err!("ERR_BUFFER_EMPTY_0x106", "Buffer BIOS kosong - Read atau Load File terlebih dahulu", "buffer_len: 0"));
-        }
-        Ok(g.data.clone())
-    }
 }

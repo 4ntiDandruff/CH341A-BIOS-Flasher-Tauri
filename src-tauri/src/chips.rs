@@ -114,29 +114,57 @@ pub fn lookup_chip(db: &HashMap<String, ChipRecord>, chip: &str) -> ChipInfo {
         return from_record(query, rec);
     }
 
-    for (key, rec) in db {
+    let mut keys: Vec<&String> = db.keys().collect();
+    keys.sort_unstable();
+
+    for key in &keys {
         if key.eq_ignore_ascii_case(query) {
-            return from_record(key, rec);
+            return from_record(key, &db[*key]);
         }
     }
 
-    for (key, rec) in db {
-        for part in key.split('/') {
-            if part.eq_ignore_ascii_case(query) {
-                return from_record(key, rec);
+    for key in &keys {
+        if key.split('/').any(|part| part.eq_ignore_ascii_case(query)) {
+            return from_record(key, &db[*key]);
+        }
+    }
+
+    let q_up = query.to_ascii_uppercase();
+    let q_is_1v8 = is_heuristic_1v8(query);
+    if q_up.len() >= 6 {
+        let mut best_score = 0usize;
+        let mut best_matches: Vec<(&str, &ChipRecord)> = Vec::new();
+        for key in &keys {
+            let rec = &db[*key];
+            if q_is_1v8 && rec.voltage == "3.3V" {
+                continue;
+            }
+            for part in key.split('/') {
+                let p_up = part.to_ascii_uppercase();
+                if p_up.len() < 6 {
+                    continue;
+                }
+                if q_up.starts_with(&p_up) || p_up.starts_with(&q_up) {
+                    let score = q_up.len().min(p_up.len());
+                    if score > best_score {
+                        best_score = score;
+                        best_matches.clear();
+                        best_matches.push((key.as_str(), rec));
+                    } else if score == best_score {
+                        best_matches.push((key.as_str(), rec));
+                    }
+                }
+            }
+        }
+        if let Some((first_key, first_rec)) = best_matches.first() {
+            let uniform_voltage = best_matches.iter().all(|(_, r)| r.voltage == first_rec.voltage);
+            if uniform_voltage {
+                return from_record(first_key, first_rec);
             }
         }
     }
 
-    for (key, rec) in db {
-        for part in key.split('/') {
-            if part.len() >= 6 && (query.contains(part) || part.contains(query)) {
-                return from_record(key, rec);
-            }
-        }
-    }
-
-    if is_heuristic_1v8(query) {
+    if q_is_1v8 {
         return ChipInfo {
             found: false,
             name: query.to_string(),

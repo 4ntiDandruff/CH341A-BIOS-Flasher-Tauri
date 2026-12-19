@@ -154,3 +154,18 @@ fn test_hex_paging_dan_search_next() {
     assert_eq!(search_buffer(&data, "0xABC", 0).unwrap_err().code, "ERR_HEX_RANGE_0x403");
     assert_eq!(build_hex_page(&data, &diffs, 8192, 4096).unwrap_err().code, "ERR_HEX_RANGE_0x403");
 }
+
+#[test]
+fn test_freg2_tolak_base_nol_dan_prioritaskan_fpt_dalam_freg2() {
+    let mut zero_freg2 = vec![0xAAu8; 0x10000];
+    zero_freg2[0x10..0x14].copy_from_slice(&IFD_FLVALSIG_U32.to_le_bytes());
+    zero_freg2[0x14..0x18].copy_from_slice(&(0x04u32 << 16).to_le_bytes());
+    zero_freg2[0x48..0x4C].copy_from_slice(&0u32.to_le_bytes());
+    assert_eq!(parse_ifd_freg2(&zero_freg2), None, "FREG2 base=0 tidak boleh menimpa IFD");
+    assert_eq!(extract_me_bytes(&zero_freg2).unwrap_err().code, "ERR_ME_NO_IFD_0x308");
+
+    let mut bios = make_ifd_bios(0x20000, 0x10, 0x04, 0x03, 0x0A);
+    bios[0x1200..0x1204].copy_from_slice(b"$FPT"); // string palsu di luar FREG2
+    let info = analyze_me_region(&bios);
+    assert_eq!(info.offset, "0x00003010", "wajib pilih $FPT di dalam FREG2");
+}

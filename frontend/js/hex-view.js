@@ -9,6 +9,8 @@ function fmtHex(n) {
   return `0x${Number(n).toString(16).toUpperCase().padStart(8, "0")}`;
 }
 
+let lastHexRenderKey = "";
+
 export async function loadHexPage(offset = 0, onError = null) {
   const st = getState();
   if (!st.summary.loaded) {
@@ -38,6 +40,18 @@ export function renderHexView(state) {
   }
 
   const page = state.hexPage;
+  const renderKey = JSON.stringify([
+    state.summary.loaded,
+    state.summary.md5,
+    page?.offset ?? null,
+    page?.rows?.length ?? 0,
+    state.compareResult?.diff_count ?? -1,
+    state.lastSearchOffset,
+    state.lastSearchLen,
+  ]);
+  if (renderKey === lastHexRenderKey) return;
+  lastHexRenderKey = renderKey;
+
   if (!state.summary.loaded || !page) {
     container.innerHTML = `<p class="text-subtle">Belum ada buffer BIOS. Klik Detect Chip + Read atau Load File (.bin).</p>`;
     if (rangeInfo) rangeInfo.textContent = "Offset: -";
@@ -61,19 +75,16 @@ export function renderHexView(state) {
       const absOff = row.offset + i;
       const isHit = hitStart !== null && absOff >= hitStart && absOff < hitStart + hitLen;
       const isDiff = row.diff_mask[i];
-      if (isHit) {
-        return `<span class="bg-accent text-ink px-0.5 rounded-[4px]">${b}</span>`;
-      }
-      if (isDiff) {
-        return `<span class="bg-warn-bg text-warn-ink px-0.5 rounded-[4px]">*${b}*</span>`;
-      }
+      if (isHit) return `<span class="bg-accent text-ink px-0.5 rounded-[4px]">${b}</span>`;
+      if (isDiff) return `<span class="bg-warn-bg text-warn-ink px-0.5 rounded-[4px]">*${b}*</span>`;
       return b;
     });
     const left = cells.slice(0, 8).join(" ");
     const right = cells.slice(8).join(" ");
-    const padCount = Math.max(0, 16 - row.bytes.length);
-    const pad = padCount > 0 ? "   ".repeat(padCount) : "";
-    return `<div class="whitespace-pre"><span class="text-subtle">${addr}:</span>  <span class="text-ink">${left}  ${right}${pad}</span>  <span class="text-muted">| ${esc(row.ascii)}</span></div>`;
+    const missing = Math.max(0, 16 - row.bytes.length);
+    const padSpaces = missing > 0 ? missing * 3 - (row.bytes.length <= 8 ? 1 : 0) : 0;
+    const body = row.bytes.length <= 8 ? `${left}${" ".repeat(Math.max(0, padSpaces + 2))}` : `${left}  ${right}${" ".repeat(padSpaces)}`;
+    return `<div class="whitespace-pre"><span class="text-subtle">${addr}:</span>  <span class="text-ink">${body}</span>  <span class="text-muted">| ${esc(row.ascii)}</span></div>`;
   });
   container.innerHTML = lines.join("");
 }
@@ -113,8 +124,7 @@ export function initHexView(onError) {
         return;
       }
       setState({ lastSearchQuery: query, lastSearchOffset: hit.offset, lastSearchLen: hit.match_len });
-      const aligned = Math.floor(hit.offset / 16) * 16;
-      await loadHexPage(aligned, onError);
+      await loadHexPage(Math.floor(hit.offset / 16) * 16, onError);
       showToast(`Ditemukan (${hit.mode.toUpperCase()}) pada ${fmtHex(hit.offset)}`, "info");
     } catch (err) {
       onError(normalizeError(err));
@@ -126,7 +136,10 @@ export function initHexView(onError) {
   input?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      doSearch(e.shiftKey);
+      const st = getState();
+      const q = (input.value || "").trim();
+      const isRepeat = st.lastSearchQuery === q && st.lastSearchOffset !== null;
+      doSearch(isRepeat);
     }
   });
 

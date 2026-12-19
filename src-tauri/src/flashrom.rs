@@ -73,7 +73,10 @@ pub fn parse_progress(line: &str) -> Option<f64> {
 }
 
 pub fn parse_detect_output(combined: &str) -> Vec<String> {
-    let re_found = Regex::new(r#"(?:Found|Detected|Identified)\s+.*?chip\s+"([^"]+)""#).expect("r1");
+    static RE_FOUND: OnceLock<Regex> = OnceLock::new();
+    static RE_ALL: OnceLock<Regex> = OnceLock::new();
+    static RE_Q: OnceLock<Regex> = OnceLock::new();
+    let re_found = RE_FOUND.get_or_init(|| Regex::new(r#"(?:Found|Detected|Identified)\s+.*?chip\s+"([^"]+)""#).expect("r1"));
     let mut chips = Vec::new();
     for cap in re_found.captures_iter(combined) {
         let n = cap[1].trim().to_string();
@@ -83,7 +86,7 @@ pub fn parse_detect_output(combined: &str) -> Vec<String> {
     }
     if chips.is_empty() {
         if let Some(pos) = combined.find("Multiple flash chip definitions match") {
-            let re_all = Regex::new(r#""([^"]+)""#).expect("r2");
+            let re_all = RE_ALL.get_or_init(|| Regex::new(r#""([^"]+)""#).expect("r2"));
             for cap in re_all.captures_iter(&combined[pos..]) {
                 let n = cap[1].trim().to_string();
                 if n.len() >= 4 && !n.contains(' ') && !chips.contains(&n) {
@@ -93,7 +96,7 @@ pub fn parse_detect_output(combined: &str) -> Vec<String> {
         }
     }
     if chips.is_empty() {
-        let re_q = Regex::new(r#""([A-Z][A-Za-z0-9_.-]+\d+[A-Za-z0-9_./()-]*)""#).expect("r3");
+        let re_q = RE_Q.get_or_init(|| Regex::new(r#""([A-Z][A-Za-z0-9_.-]+\d+[A-Za-z0-9_./()-]*)""#).expect("r3"));
         for cap in re_q.captures_iter(combined) {
             let n = cap[1].trim().to_string();
             if !chips.contains(&n) {
@@ -135,6 +138,7 @@ pub fn check_blank_bytes(bytes: &[u8]) -> Result<(), DiagnosticError> {
 }
 
 pub fn parse_wp_output(output: &str) -> WpStatus {
+    static RE_ZERO_LEN: OnceLock<Regex> = OnceLock::new();
     let (mut mode, mut range) = ("unknown".to_string(), "unknown".to_string());
     for line in output.lines() {
         let t = line.trim();
@@ -145,9 +149,9 @@ pub fn parse_wp_output(output: &str) -> WpStatus {
         }
     }
     let supported = !output.to_lowercase().contains("not supported") && mode != "unknown";
-    let range_l = range.to_lowercase();
-    let range_non_empty = !range_l.contains("len=0x00000000") && !range_l.contains("len=0)") && range != "unknown";
-    let enabled = supported && (!mode.eq_ignore_ascii_case("disabled") || range_non_empty);
+    let re_zero = RE_ZERO_LEN.get_or_init(|| Regex::new(r"(?i)\b(?:length|len)=(?:0x0+|0)\b").expect("wp zero"));
+    let range_empty = range == "unknown" || range.to_lowercase().contains("(none)") || re_zero.is_match(&range);
+    let enabled = supported && (!mode.eq_ignore_ascii_case("disabled") || !range_empty);
     WpStatus { supported, enabled, mode, range, raw_output: output.trim().to_string() }
 }
 
@@ -243,8 +247,8 @@ pub fn run_flashrom_streaming(
         out_h.and_then(|h| h.join().ok()).unwrap_or_default(),
         err_h.and_then(|h| h.join().ok()).unwrap_or_default()
     ).trim().to_string();
-    emit_progress(window, p_end, stage);
     if status.success() {
+        emit_progress(window, p_end, stage);
         Ok(combined)
     } else {
         Err(diagnose_err!("ERR_FLASHROM_EXEC_0x104", format!("{} gagal (exit {:?})", stage, status.code()), combined))

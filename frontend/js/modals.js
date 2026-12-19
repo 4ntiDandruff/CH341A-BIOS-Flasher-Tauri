@@ -1,10 +1,11 @@
 import { playError, playSuccess } from "./audio.js";
-import { appendLog, showToast } from "./store.js";
+import { appendLog, getState, showToast } from "./store.js";
 import { invokeCmd, normalizeError, openFileDialog, saveFileDialog } from "./tauri-api.js";
 
 let lastDiagnostic = null;
 let injectorOldPath = "";
 let injectorNewPath = "";
+let modalDialogPending = false;
 
 function enableLightDismissFallback() {
   if ("closedBy" in HTMLDialogElement.prototype) return;
@@ -81,7 +82,8 @@ export function initModals(handlers) {
   });
 
   document.getElementById("btn-bsod-save")?.addEventListener("click", async () => {
-    if (!lastDiagnostic) return;
+    if (!lastDiagnostic || modalDialogPending) return;
+    modalDialogPending = true;
     try {
       const path = await saveFileDialog({
         title: "Ekspor Diagnostic Log",
@@ -93,47 +95,59 @@ export function initModals(handlers) {
       showToast("Diagnostic log berhasil disimpan", "info");
     } catch (err) {
       showToast(normalizeError(err).message, "warn");
-    }
+    } finally { modalDialogPending = false; }
   });
 
   const btnOld = document.getElementById("btn-pick-old");
   const btnNew = document.getElementById("btn-pick-new");
 
   btnOld?.addEventListener("click", async () => {
-    const p = await openFileDialog({ title: "Pilih BIOS Lama (Sumber DMI)" });
-    if (p) {
-      injectorOldPath = p;
-      btnOld.textContent = `1. BIOS Lama: ${p.split(/[\\/]/).pop()}`;
-    }
+    if (modalDialogPending) return;
+    modalDialogPending = true;
+    try {
+      const p = await openFileDialog({ title: "Pilih BIOS Lama (Sumber DMI)" });
+      if (p) {
+        injectorOldPath = p;
+        btnOld.textContent = `1. BIOS Lama: ${p.split(/[\\/]/).pop()}`;
+      }
+    } catch (err) { showBsod(err); } finally { modalDialogPending = false; }
   });
 
   btnNew?.addEventListener("click", async () => {
-    const p = await openFileDialog({ title: "Pilih BIOS Baru (Target)" });
-    if (p) {
-      injectorNewPath = p;
-      btnNew.textContent = `2. BIOS Baru: ${p.split(/[\\/]/).pop()}`;
-    }
+    if (modalDialogPending) return;
+    modalDialogPending = true;
+    try {
+      const p = await openFileDialog({ title: "Pilih BIOS Baru (Target)" });
+      if (p) {
+        injectorNewPath = p;
+        btnNew.textContent = `2. BIOS Baru: ${p.split(/[\\/]/).pop()}`;
+      }
+    } catch (err) { showBsod(err); } finally { modalDialogPending = false; }
   });
 
   document.getElementById("btn-run-inject")?.addEventListener("click", async () => {
+    if (getState().busy) return;
     if (!injectorOldPath || !injectorNewPath) {
       showToast("Pilih BIOS Lama dan BIOS Baru terlebih dahulu", "warn");
       return;
     }
     try {
-      const summary = await invokeCmd("inject_dmi_files", { oldPath: injectorOldPath, newPath: injectorNewPath });
       document.getElementById("dlg-injector")?.close();
+      const summary = await handlers.runTask("DMI Injector", () =>
+        invokeCmd("inject_dmi_files", { oldPath: injectorOldPath, newPath: injectorNewPath }),
+      );
+      if (!summary) return;
       playSuccess();
       appendLog(`DMI Injector selesai -> buffer baru (${summary.size_bytes} B, MD5 ${summary.md5})`);
       showToast("DMI berhasil digabung ke buffer", "info");
       handlers.onBufferUpdated(summary);
     } catch (err) {
-      document.getElementById("dlg-injector")?.close();
       showBsod(err);
     }
   });
 
   document.getElementById("btn-run-me-clean")?.addEventListener("click", async () => {
+    if (getState().busy) return;
     const picked = document.querySelector('input[name="me-mode"]:checked');
     const mode = picked ? picked.value : "python_strip";
     try {

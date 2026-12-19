@@ -1,9 +1,10 @@
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 #[cfg(unix)]
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 static TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -13,16 +14,29 @@ pub struct TempFile {
 
 impl TempFile {
     pub fn new(prefix: &str, ext: &str) -> std::io::Result<Self> {
-        let seq = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
         let pid = std::process::id();
-        let file_name = format!("bios_flasher_{prefix}_{pid}_{seq}.{ext}");
-        let path = std::env::temp_dir().join(file_name);
-        let mut opts = OpenOptions::new();
-        opts.write(true).create_new(true);
-        #[cfg(unix)]
-        opts.mode(0o600);
-        opts.open(&path)?;
-        Ok(Self { path })
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        for _ in 0..8 {
+            let seq = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
+            let file_name = format!("bios_flasher_{prefix}_{pid}_{nanos}_{seq}.{ext}");
+            let path = std::env::temp_dir().join(file_name);
+            let mut opts = OpenOptions::new();
+            opts.write(true).create_new(true);
+            #[cfg(unix)]
+            opts.mode(0o600);
+            match opts.open(&path) {
+                Ok(_) => return Ok(Self { path }),
+                Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(e),
+            }
+        }
+        Err(std::io::Error::new(
+            ErrorKind::AlreadyExists,
+            "Gagal membuat nama temp file unik setelah 8 percobaan",
+        ))
     }
 
     pub fn with_data(prefix: &str, ext: &str, data: &[u8]) -> std::io::Result<Self> {

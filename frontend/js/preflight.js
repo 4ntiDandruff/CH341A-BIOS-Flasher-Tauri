@@ -51,7 +51,11 @@ export async function gateBackupBeforeDestroy(summary, actionLabel, onSaveBackup
 }
 
 export async function gateHardwareAction(action, state, onSaveBackup) {
-  const { chipInfo, summary } = state;
+  const { chipInfo, summary, selectedChip } = state;
+  // Biarkan backend langsung mengembalikan DiagnosticError eksak bila chip atau buffer belum siap.
+  if (!selectedChip) return true;
+  if (["write", "verify", "instant"].includes(action) && !summary?.loaded) return true;
+
   const labels = {
     read: `Read Chip (${state.readPasses}x)`,
     write: "Write BIOS ke Chip",
@@ -65,55 +69,37 @@ export async function gateHardwareAction(action, state, onSaveBackup) {
   const label = labels[action] || action;
 
   if (!(await gateVoltageIfNeeded(chipInfo, label))) return false;
-
   if (["write", "verify", "instant"].includes(action)) {
     if (!(await gateSizeMismatchIfNeeded(chipInfo, summary, label))) return false;
   }
-
   if (["write", "erase", "instant"].includes(action)) {
     if (!(await gateBackupBeforeDestroy(summary, label, onSaveBackup))) return false;
   }
 
   if (action === "write") {
-    return askDialog(`Tulis buffer aktif (${summary.size_bytes} byte) ke chip ${state.selectedChip}?`, {
-      title: "Konfirmasi Write BIOS",
-      kind: "warning",
-      okLabel: "Tulis Sekarang",
-      cancelLabel: "Batal",
+    return askDialog(`Tulis buffer aktif (${summary.size_bytes} byte) ke chip ${selectedChip}?`, {
+      title: "Konfirmasi Write BIOS", kind: "warning", okLabel: "Tulis Sekarang", cancelLabel: "Batal",
     });
   }
-
   if (action === "erase") {
-    const first = await askDialog(`Hapus seluruh isi chip ${state.selectedChip} menjadi 0xFF?`, {
-      title: "Konfirmasi Erase Chip (1/2)",
-      kind: "warning",
-      okLabel: "Lanjut Erase",
-      cancelLabel: "Batal",
+    const first = await askDialog(`Hapus seluruh isi chip ${selectedChip} menjadi 0xFF?`, {
+      title: "Konfirmasi Erase Chip (1/2)", kind: "warning", okLabel: "Lanjut Erase", cancelLabel: "Batal",
     });
     if (!first) return false;
-    return askDialog(`KONFIRMASI KEDUA: Seluruh isi fisik IC ${state.selectedChip} akan dihapus permanen. Lanjutkan?`, {
-      title: "Konfirmasi Erase Chip (2/2)",
-      kind: "warning",
-      okLabel: "Ya, Hapus Chip",
-      cancelLabel: "Batal",
+    return askDialog(`KONFIRMASI KEDUA: Seluruh isi fisik IC ${selectedChip} akan dihapus permanen. Lanjutkan?`, {
+      title: "Konfirmasi Erase Chip (2/2)", kind: "warning", okLabel: "Ya, Hapus Chip", cancelLabel: "Batal",
     });
   }
-
   if (action === "instant") {
     return askDialog(
-      `Jalankan Instant Mode (Erase -> Write -> Verify) pada chip ${state.selectedChip}?\nJangan cabut CH341A sampai selesai 100%.`,
+      `Jalankan Instant Mode (Erase -> Write -> Verify) pada chip ${selectedChip}?\nJangan cabut CH341A sampai selesai 100%.`,
       { title: "Konfirmasi Instant Mode", kind: "warning", okLabel: "Jalankan Instant Mode", cancelLabel: "Batal" },
     );
   }
-
   if (action === "disable_wp") {
-    return askDialog(`Hapus bit Write-Protect pada status register chip ${state.selectedChip}?`, {
-      title: "Konfirmasi Buka Write-Protect",
-      kind: "warning",
-      okLabel: "Buka Write-Protect",
-      cancelLabel: "Batal",
+    return askDialog(`Hapus bit Write-Protect pada status register chip ${selectedChip}?`, {
+      title: "Konfirmasi Buka Write-Protect", kind: "warning", okLabel: "Buka Write-Protect", cancelLabel: "Batal",
     });
   }
-
   return true;
 }

@@ -127,3 +127,17 @@ fn test_flashrom_pure_parsers() {
         "ERR_READ_UNSTABLE_0x108"
     );
 }
+
+#[test]
+fn test_audit_wp_flashrom_v16_length_dan_lookup_1v8_aman() {
+    let wp_v16 = "Protection range: start=0x00000000 length=0x00000000 (none)\nProtection mode: disabled\n";
+    let parsed = parse_wp_output(wp_v16);
+    assert!(parsed.supported && !parsed.enabled, "flashrom 1.6 length=0x00000000 wajib enabled=false");
+
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/chips.json");
+    let db = load_chip_db(&path).unwrap();
+    let ambig = lookup_chip(&db, "W25Q128");
+    assert_ne!(ambig.voltage, "3.3V", "query ambigu 1.8V/3.3V dilarang lolos sebagai 3.3V");
+    let low_v = lookup_chip(&db, "W25Q128JW-CUSTOM");
+    assert!(low_v.voltage.contains("1.8V"), "chip 1.8V tak dikenal dilarang dipetakan ke 3.3V");
+}

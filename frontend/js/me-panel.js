@@ -1,5 +1,5 @@
 import { playSuccess } from "./audio.js";
-import { appendLog, showToast } from "./store.js";
+import { appendLog, getState, showToast } from "./store.js";
 import { askDialog, invokeCmd, normalizeError, openFileDialog, saveFileDialog } from "./tauri-api.js";
 
 function esc(s) {
@@ -10,9 +10,17 @@ function fmtHex(n) {
   return n === null || n === undefined ? "-" : `0x${Number(n).toString(16).toUpperCase().padStart(8, "0")}`;
 }
 
+let lastMeRenderKey = "";
+let meDialogPending = false;
+
 export function renderMePanel(state, handlers) {
   const panel = document.getElementById("panel-me");
   if (!panel) return;
+
+  const renderKey = JSON.stringify([state.summary.loaded, state.summary.md5, state.busy]);
+  if (renderKey === lastMeRenderKey) return;
+  lastMeRenderKey = renderKey;
+
   if (!state.summary.loaded) {
     panel.innerHTML = `<p class="text-sm text-subtle">Muat file atau baca chip BIOS untuk menganalisis Intel Flash Descriptor (IFD/FREG2) dan Intel ME.</p>`;
     return;
@@ -61,19 +69,24 @@ export function renderMePanel(state, handlers) {
   document.getElementById("me-btn-clean")?.addEventListener("click", () => handlers.onOpenMeClean());
 
   document.getElementById("me-btn-extract")?.addEventListener("click", async () => {
+    if (getState().busy || meDialogPending) return;
+    meDialogPending = true;
     try {
       const path = await saveFileDialog({ title: "Simpan Ekstrak ME Region", defaultPath: "me_region_extract.bin" });
       if (!path) return;
-      const res = await invokeCmd("extract_me_region", { path });
+      const res = await handlers.runTask("Extract ME", () => invokeCmd("extract_me_region", { path }));
+      if (!res) return;
       playSuccess();
       appendLog(`ME Region diekstrak ke ${res.path} (${res.size_bytes} B, MD5 ${res.md5})`);
       showToast(`ME Region tersimpan (${Math.round(res.size_bytes / 1024)} KB)`, "info");
     } catch (err) {
       handlers.onError(normalizeError(err));
-    }
+    } finally { meDialogPending = false; }
   });
 
   document.getElementById("me-btn-replace")?.addEventListener("click", async () => {
+    if (getState().busy || meDialogPending) return;
+    meDialogPending = true;
     try {
       const donorPath = await openFileDialog({ title: "Pilih File Donor Clean ME (.bin)" });
       if (!donorPath) return;
@@ -82,13 +95,14 @@ export function renderMePanel(state, handlers) {
         { title: "Konfirmasi Replace Donor ME", kind: "warning", okLabel: "Ganti ME Region", cancelLabel: "Batal" },
       );
       if (!ok) return;
-      const summary = await invokeCmd("replace_me_region", { donorPath });
+      const summary = await handlers.runTask("Replace ME", () => invokeCmd("replace_me_region", { donorPath }));
+      if (!summary) return;
       playSuccess();
       appendLog(`ME Region diganti dari donor ${donorPath} (MD5 baru ${summary.md5})`);
       showToast("Donor ME berhasil dipasang ke buffer", "info");
       handlers.onBufferUpdated(summary);
     } catch (err) {
       handlers.onError(normalizeError(err));
-    }
+    } finally { meDialogPending = false; }
   });
 }

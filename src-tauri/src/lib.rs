@@ -25,8 +25,7 @@ use std::time::Instant;
 use tauri::Manager;
 
 async fn run_blocking<T: Send + 'static, F: FnOnce() -> Result<T, DiagnosticError> + Send + 'static>(f: F) -> Result<T, DiagnosticError> {
-    tauri::async_runtime::spawn_blocking(f)
-        .await
+    tauri::async_runtime::spawn_blocking(f).await
         .map_err(|e| diagnose_err!("ERR_HW_BUSY_0x100", "Worker thread gagal diselesaikan", e.to_string()))?
 }
 
@@ -87,6 +86,7 @@ fn select_chip(chip: String, app: tauri::AppHandle, state: tauri::State<'_, AppS
     let valid = validate_chip_name(&chip)?;
     let info = lookup_chip(&state.chip_db(&app), &valid);
     let mut g = state.lock_inner()?;
+    state.ensure_not_busy()?;
     g.selected_chip = Some(valid);
     g.chip_info = Some(info.clone());
     Ok(info)
@@ -178,6 +178,7 @@ fn load_file(path: String, state: tauri::State<'_, AppState>) -> Result<BufferSu
     state.ensure_not_busy()?;
     let data = read_bounded_file(&path, MAX_BIOS_BYTES, "ERR_IO_FILE_0x401")?;
     let mut g = state.lock_inner()?;
+    state.ensure_not_busy()?;
     g.replace_buffer(data, basename_of(&path), true, false);
     Ok(g.summary())
 }
@@ -185,10 +186,11 @@ fn load_file(path: String, state: tauri::State<'_, AppState>) -> Result<BufferSu
 #[tauri::command]
 fn backup_bios(path: String, state: tauri::State<'_, AppState>) -> Result<BackupResult, DiagnosticError> {
     let data = state.require_buf()?;
+    let written_md5 = md5_hex(&data);
     write_bounded_file(&path, &data, MAX_BIOS_BYTES)?;
     let mut g = state.lock_inner()?;
-    g.mark_saved(basename_of(&path));
-    Ok(BackupResult { path, md5: g.md5.clone(), size_bytes: data.len() })
+    if g.md5 == written_md5 { g.mark_saved(basename_of(&path)); }
+    Ok(BackupResult { path, md5: written_md5, size_bytes: data.len() })
 }
 
 #[tauri::command]
@@ -214,8 +216,10 @@ fn save_diagnostic_log(path: String, content: String) -> Result<String, Diagnost
 #[tauri::command]
 fn compare_file(path: String, state: tauri::State<'_, AppState>) -> Result<CompareResult, DiagnosticError> {
     let (data_a, data_b) = (state.require_buf()?, read_bounded_file(&path, MAX_BIOS_BYTES, "ERR_DIFF_EMPTY_0x402")?);
+    let ref_md5 = md5_hex(&data_a);
     let (res, offsets) = compute_diff(&data_a, &data_b)?;
-    state.lock_inner()?.diff_offsets = offsets;
+    let mut g = state.lock_inner()?;
+    if g.md5 == ref_md5 { g.diff_offsets = offsets; }
     Ok(res)
 }
 
@@ -224,10 +228,11 @@ fn clear_diff(state: tauri::State<'_, AppState>) { if let Ok(mut g) = state.lock
 
 #[tauri::command]
 fn overwrite_dmi_value(offset: usize, old_value: String, new_value: String, state: tauri::State<'_, AppState>) -> Result<BufferSummary, DiagnosticError> {
-    state.ensure_not_busy()?;
-    let mut cloned = state.require_buf()?;
-    overwrite_dmi_in_place(&mut cloned, offset, &old_value, &new_value)?;
     let mut g = state.lock_inner()?;
+    state.ensure_not_busy()?;
+    if g.data.is_empty() { return Err(diagnose_err!("ERR_BUFFER_EMPTY_0x106", "Buffer BIOS kosong", "buffer_len: 0")); }
+    let mut cloned = g.data.clone();
+    overwrite_dmi_in_place(&mut cloned, offset, &old_value, &new_value)?;
     g.mutate_buffer(cloned);
     Ok(g.summary())
 }
@@ -239,6 +244,7 @@ fn inject_dmi_files(old_path: String, new_path: String, state: tauri::State<'_, 
     let new_data = read_bounded_file(&new_path, MAX_BIOS_BYTES, "ERR_DMI_EMPTY_0x201")?;
     let merged = inject_dmi_bytes(&old_data, &new_data)?;
     let mut g = state.lock_inner()?;
+    state.ensure_not_busy()?;
     g.replace_buffer(merged, "merged_ready_to_flash.bin".to_string(), false, true);
     Ok(g.summary())
 }
@@ -247,12 +253,11 @@ fn inject_dmi_files(old_path: String, new_path: String, state: tauri::State<'_, 
 async fn clean_me_region(mode: String, app: tauri::AppHandle) -> Result<BufferSummary, DiagnosticError> {
     run_blocking(move || {
         let state = app.state::<AppState>();
-        state.ensure_not_busy()?;
+        let _lock = state.acquire_hw_lock()?;
         let data = state.require_buf()?;
         let script = resolve_resource(&app, "me_cleaner.py")
             .ok_or_else(|| diagnose_err!("ERR_ME_SPAWN_FAIL_0x306", "Resource me_cleaner.py tidak ditemukan", "me_cleaner.py missing"))?;
         let cleaned = clean_me_with_script(&data, &mode, "python3", &script)?;
-        state.ensure_not_busy()?;
         let mut g = state.lock_inner()?;
         g.mutate_buffer(cleaned);
         Ok(g.summary())
@@ -272,6 +277,7 @@ fn replace_me_region(donor_path: String, state: tauri::State<'_, AppState>) -> R
     let (data, donor) = (state.require_buf()?, read_bounded_file(&donor_path, MAX_BIOS_BYTES, "ERR_ME_DONOR_INVALID_0x309")?);
     let patched = replace_me_bytes(&data, &donor)?;
     let mut g = state.lock_inner()?;
+    state.ensure_not_busy()?;
     g.mutate_buffer(patched);
     Ok(g.summary())
 }

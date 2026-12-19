@@ -142,3 +142,10 @@ fn breakit_hex_dan_parser_edge_cases() {
     assert_eq!(parse_verify_output("Verifying flash... FAILED!").unwrap_err().code, "ERR_VERIFY_MISMATCH_0x103");
     assert_eq!(inject_dmi_bytes(&[1, 2], &[]).unwrap_err().code, "ERR_DMI_EMPTY_0x201");
 }
+
+#[test]
+fn breakit_tolak_direktori_dan_dev_special_file() {
+    assert_eq!(read_bounded_file("/tmp", MAX_BIOS_BYTES, "ERR_IO_FILE_0x401").unwrap_err().code, "ERR_IO_FILE_0x401");
+    assert_eq!(read_bounded_file("/dev/null", MAX_BIOS_BYTES, "ERR_IO_FILE_0x401").unwrap_err().code, "ERR_IO_FILE_0x401");
+    assert_eq!(write_bounded_file("/tmp", b"data", MAX_LOG_BYTES).unwrap_err().code, "ERR_IO_FILE_0x401");
+}

@@ -48,6 +48,7 @@ const initialState = {
   hexPage: null,
   lastSearchQuery: "",
   lastSearchOffset: null,
+  lastSearchLen: 0,
   progressPercent: 0,
   progressStage: "Siap",
   logs: [],
@@ -90,4 +91,14 @@ export function showToast(message, tone = "info") {
   toastTimer = setTimeout(() => {
     setState({ toast: null });
   }, 3200);
+}
+
+export function fmtSize(bytes) {
+  if (!bytes) return "0 B";
+  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(2)} MB`;
+  return bytes >= 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${bytes} B`;
+}
+
+export function escHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }

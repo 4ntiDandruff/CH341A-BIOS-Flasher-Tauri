@@ -46,10 +46,23 @@ pub fn ascii_map_1to1(data: &[u8]) -> String {
 
 fn re_win_key() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}")
-            .expect("win key regex")
-    })
+    RE.get_or_init(|| Regex::new(r"[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}").expect("key"))
+}
+fn re_bid() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"(?i)BID([0-9A-F]{4,6})").expect("bid"))
+}
+fn re_tag() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"\b([A-Z0-9]{7})\b").expect("tag"))
+}
+fn re_sn() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"(?i)(?:serial\s*number|s/n|system\s*serial|serial\s*no|prodn)\s*[:=]?\s*([A-Z0-9]{8,20})").expect("sn"))
+}
+fn re_hp_sn() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"\b(?:5CG|5CD|CND|CNU|5CB)[A-Z0-9]{7}\b").expect("hp sn"))
 }
 
 fn find_unique_offset(raw: &[u8], value: &str) -> usize {
@@ -75,34 +88,40 @@ fn find_unique_offset(raw: &[u8], value: &str) -> usize {
     }
 }
 
+fn find_msdm_key(data: &[u8]) -> Option<(usize, String)> {
+    for (pos, w) in data.windows(4).enumerate() {
+        if w != b"MSDM" {
+            continue;
+        }
+        let seg = ascii_map_1to1(&data[pos..(pos + 120).min(data.len())]);
+        if let Some(mat) = re_win_key().find(&seg) {
+            return Some((pos + mat.start(), mat.as_str().to_string()));
+        }
+    }
+    None
+}
+
 pub fn extract_dmi_and_key(data: &[u8]) -> DmiInfo {
     let mut info = DmiInfo::default();
     if data.is_empty() {
         return info;
     }
 
-    if let Some(pos) = data.windows(4).position(|w| w == b"MSDM") {
-        let seg = ascii_map_1to1(&data[pos..(pos + 120).min(data.len())]);
-        if let Some(mat) = re_win_key().find(&seg) {
-            info.windows_key = mat.as_str().to_string();
-            info.windows_key_offset = pos + mat.start();
-        }
+    if let Some((off, key)) = find_msdm_key(data) {
+        info.windows_key = key;
+        info.windows_key_offset = off;
     }
 
     let clean = build_clean_ascii(data);
     info.brand = detect_brand(&clean.to_uppercase()).to_string();
 
-    if let Some(m) = Regex::new(r"(?i)BID([0-9A-F]{4,6})")
-        .expect("bid")
-        .captures(&clean)
-        .and_then(|c| c.get(1))
-    {
+    if let Some(m) = re_bid().captures(&clean).and_then(|c| c.get(1)) {
         info.board_id = m.as_str().to_string();
         info.board_id_offset = find_unique_offset(data, &info.board_id);
     }
 
     if info.brand == "Dell" {
-        for cap in Regex::new(r"\b([A-Z0-9]{7})\b").expect("tag").captures_iter(&clean) {
+        for cap in re_tag().captures_iter(&clean) {
             let tag = &cap[1];
             if !tag.contains("SERVICE") && !tag.contains("VERSION") {
                 info.service_tag = tag.to_string();
@@ -112,18 +131,11 @@ pub fn extract_dmi_and_key(data: &[u8]) -> DmiInfo {
         }
     }
 
-    let re_sn = Regex::new(
-        r"(?i)(?:serial\s*number|s/n|system\s*serial|serial\s*no|prodn)\s*[:=]?\s*([A-Z0-9]{8,20})",
-    )
-    .expect("sn");
-    if let Some(m) = re_sn.captures(&clean).and_then(|c| c.get(1)) {
+    if let Some(m) = re_sn().captures(&clean).and_then(|c| c.get(1)) {
         info.serial_number = m.as_str().to_string();
         info.serial_number_offset = find_unique_offset(data, &info.serial_number);
     } else if info.brand == "HP" {
-        if let Some(m) = Regex::new(r"\b(?:5CG|5CD|CND|CNU|5CB)[A-Z0-9]{7}\b")
-            .expect("hp sn")
-            .find(&clean)
-        {
+        if let Some(m) = re_hp_sn().find(&clean) {
             info.serial_number = m.as_str().to_string();
             info.serial_number_offset = find_unique_offset(data, &info.serial_number);
         }
@@ -175,16 +187,18 @@ fn detect_brand(upper: &str) -> &'static str {
 }
 
 fn detect_model(brand: &str, clean: &str) -> String {
-    let pat = match brand {
-        "Lenovo" => r"(?i)(?:ThinkPad|IdeaPad|Yoga)\s+[A-Z0-9]{2,10}(?:\s+[A-Z0-9]{2,10})?",
-        "ASUS" => r"\b(?:X\d{3}[A-Z]{1,2}|UX\d{3}[A-Z]{0,2}|A\d{3}[A-Z]{1,2}|K\d{3}[A-Z]{1,2}|GL\d{3}[A-Z]{0,2})\b",
-        "HP" => r"(?i)(?:ProBook|EliteBook|Pavilion|Spectre|Envy|HP\s+Notebook)\s+\d{3,4}(?:\s+G\d)?",
-        "Dell" => r"(?i)(?:Latitude|Inspiron|Vostro|Precision|OptiPlex|XPS)\s+\d{4}",
+    static RE_LEN: OnceLock<Regex> = OnceLock::new();
+    static RE_ASU: OnceLock<Regex> = OnceLock::new();
+    static RE_HP: OnceLock<Regex> = OnceLock::new();
+    static RE_DEL: OnceLock<Regex> = OnceLock::new();
+    let re = match brand {
+        "Lenovo" => RE_LEN.get_or_init(|| Regex::new(r"(?i)(?:ThinkPad|IdeaPad|Yoga)\s+[A-Z0-9]{2,10}(?:\s+[A-Z0-9]{2,10})?").expect("len")),
+        "ASUS" => RE_ASU.get_or_init(|| Regex::new(r"\b(?:X\d{3}[A-Z]{1,2}|UX\d{3}[A-Z]{0,2}|A\d{3}[A-Z]{1,2}|K\d{3}[A-Z]{1,2}|GL\d{3}[A-Z]{0,2})\b").expect("asu")),
+        "HP" => RE_HP.get_or_init(|| Regex::new(r"(?i)(?:ProBook|EliteBook|Pavilion|Spectre|Envy|HP\s+Notebook)\s+\d{3,4}(?:\s+G\d)?").expect("hp")),
+        "Dell" => RE_DEL.get_or_init(|| Regex::new(r"(?i)(?:Latitude|Inspiron|Vostro|Precision|OptiPlex|XPS)\s+\d{4}").expect("del")),
         _ => return "Unknown".to_string(),
     };
-    Regex::new(pat)
-        .ok()
-        .and_then(|re| re.find(clean))
+    re.find(clean)
         .map(|m| m.as_str().trim().to_string())
         .unwrap_or_else(|| "Unknown".to_string())
 }
@@ -241,18 +255,11 @@ pub fn inject_dmi_bytes(data_old: &[u8], data_new: &[u8]) -> Result<Vec<u8>, Dia
         }
     }
 
-    if let (Some(old_pos), Some(new_pos)) = (
-        data_old.windows(4).position(|w| w == b"MSDM"),
-        output.windows(4).position(|w| w == b"MSDM"),
-    ) {
-        let old_seg = ascii_map_1to1(&data_old[old_pos..(old_pos + 120).min(data_old.len())]);
-        let new_seg = ascii_map_1to1(&output[new_pos..(new_pos + 120).min(output.len())]);
-        if let (Some(om), Some(nm)) = (re_win_key().find(&old_seg), re_win_key().find(&new_seg)) {
-            let (start, end) = (new_pos + nm.start(), new_pos + nm.end());
-            if end <= output.len() && (end - start) == om.as_str().len() {
-                output[start..end].copy_from_slice(om.as_str().as_bytes());
-                return Ok(output);
-            }
+    if let (Some((_, old_key)), Some((new_off, new_key))) = (find_msdm_key(data_old), find_msdm_key(&output)) {
+        let end = new_off + new_key.len();
+        if end <= output.len() && new_key.len() == old_key.len() {
+            output[new_off..end].copy_from_slice(old_key.as_bytes());
+            return Ok(output);
         }
     }
 
@@ -264,21 +271,21 @@ pub fn inject_dmi_bytes(data_old: &[u8], data_new: &[u8]) -> Result<Vec<u8>, Dia
 }
 
 fn find_validated_dmi_anchor(data: &[u8]) -> Option<usize> {
-    if let Some(pos) = data.windows(4).position(|w| w == b"MSDM") {
-        if pos + 8 <= data.len() {
+    for (pos, w) in data.windows(4).enumerate() {
+        if w == b"MSDM" && pos + 8 <= data.len() {
             let len = u32::from_le_bytes([data[pos + 4], data[pos + 5], data[pos + 6], data[pos + 7]]);
             if (0x55..=0x1000).contains(&len) {
                 return Some((pos / 0x1000) * 0x1000);
             }
         }
     }
-    if let Some(pos) = data.windows(4).position(|w| w == b"_SM_") {
-        if pos + 6 <= data.len() && data[pos + 5] >= 0x18 {
+    for (pos, w) in data.windows(4).enumerate() {
+        if w == b"_SM_" && pos + 6 <= data.len() && data[pos + 5] >= 0x18 {
             return Some((pos / 0x1000) * 0x1000);
         }
     }
-    if let Some(pos) = data.windows(5).position(|w| w == b"_DMI_") {
-        if pos + 8 <= data.len() {
+    for (pos, w) in data.windows(5).enumerate() {
+        if w == b"_DMI_" && pos + 8 <= data.len() {
             let tbl_len = u16::from_le_bytes([data[pos + 6], data[pos + 7]]);
             if (0x20..=0x8000).contains(&tbl_len) {
                 return Some((pos / 0x1000) * 0x1000);

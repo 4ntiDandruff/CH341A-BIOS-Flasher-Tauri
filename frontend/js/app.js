@@ -5,7 +5,7 @@ import { mountStaticIcons } from "./icons.js";
 import { renderMePanel } from "./me-panel.js";
 import { initModals, openAboutModal, openChangelogModal, openInjectorModal, openMeCleanModal, showBsod } from "./modals.js";
 import { gateHardwareAction, isStandard3v3 } from "./preflight.js";
-import { appendLog, clearLogs, getState, setState, showToast, subscribe } from "./store.js";
+import { appendLog, clearLogs, escHtml, fmtSize, getState, setState, showToast, subscribe } from "./store.js";
 import { invokeCmd, listenEvent, openFileDialog, saveFileDialog } from "./tauri-api.js";
 
 const byId = (id) => document.getElementById(id);
@@ -21,25 +21,32 @@ const SIMPLE_HW_OPS = [
   ["btn-blank", "blank", "Blank Check", "blank_check_bios", false],
   ["btn-instant", "instant", "Instant Mode", "instant_flash", true],
 ];
+const WP_OPS = [
+  ["btn-wp-check", "check_wp", "Cek Write-Protect", "check_wp"],
+  ["btn-wp-disable", "disable_wp", "Buka Write-Protect", "disable_wp"],
+];
 
-function fmtSize(bytes) {
-  if (!bytes) return "0 B";
-  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(2)} MB`;
-  return bytes >= 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${bytes} B`;
-}
+let lastChipsKey = "";
+let dialogPending = false;
 
 async function runTask(label, fn) {
   if (getState().busy) return null;
   setState({ busy: true, progressPercent: 0, progressStage: `${label}...` });
-  try { const r = await fn(); setState({ progressPercent: 100, progressStage: `${label} selesai` }); return r; } finally { setState({ busy: false }); }
+  try {
+    const r = await fn();
+    setState({ progressPercent: 100, progressStage: `${label} selesai` });
+    return r;
+  } catch (err) {
+    setState({ progressStage: `${label} gagal` });
+    throw err;
+  } finally {
+    setState({ busy: false });
+  }
 }
 
 async function doBackupNow() {
   const st = getState();
-  if (!st.summary.loaded) {
-    showToast("Buffer kosong - belum ada data untuk di-backup", "warn");
-    return false;
-  }
+  if (!st.summary.loaded) { showToast("Buffer kosong - belum ada data untuk di-backup", "warn"); return false; }
   const def = st.selectedChip ? `${st.selectedChip.replace(/[^A-Za-z0-9._-]/g, "_")}_backup.bin` : "bios_backup.bin";
   const path = await saveFileDialog({ title: "Simpan Backup BIOS (.bin)", defaultPath: def });
   if (!path) return false;
@@ -52,7 +59,7 @@ async function doBackupNow() {
 }
 
 async function onBufferUpdated(summary) {
-  setState({ summary, compareResult: null, lastSearchOffset: null, hexOffset: 0 });
+  setState({ summary, compareResult: null, lastSearchQuery: "", lastSearchOffset: null, lastSearchLen: 0, hexOffset: 0 });
   await loadHexPage(0, showBsod);
 }
 
@@ -64,21 +71,21 @@ function renderHeader(st) {
   }
   const sel = byId("chip-select");
   if (sel) {
-    if (st.chips.length === 0) {
-      sel.innerHTML = `<option value="">Belum ada chip terdeteksi</option>`;
-    } else if (sel.options.length !== st.chips.length || sel.value !== st.selectedChip) {
-      sel.innerHTML = st.chips.map((c) => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+    const chipsKey = `${st.chips.join("\0")}\x01${st.selectedChip}`;
+    if (chipsKey !== lastChipsKey) {
+      lastChipsKey = chipsKey;
+      sel.innerHTML = st.chips.length === 0
+        ? `<option value="">Belum ada chip terdeteksi</option>`
+        : st.chips.map((c) => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
       sel.value = st.selectedChip;
     }
     sel.disabled = st.busy || st.chips.length === 0;
   }
   const vBadge = byId("voltage-badge");
   if (!vBadge) return;
-  const [cls, txt] = !st.chipInfo
-    ? ["bg-elevated text-subtle", "N/A"]
-    : isStandard3v3(st.chipInfo)
-      ? ["bg-good-bg text-good-ink", `${st.chipInfo.voltage} (${st.chipInfo.size_kb} KB)`]
-      : ["bg-warn-bg text-warn-ink font-semibold", `PERHATIAN: ${st.chipInfo.voltage}`];
+  const [cls, txt] = !st.chipInfo ? ["bg-elevated text-subtle", "N/A"]
+    : isStandard3v3(st.chipInfo) ? ["bg-good-bg text-good-ink", `${st.chipInfo.voltage} (${st.chipInfo.size_kb} KB)`]
+    : ["bg-warn-bg text-warn-ink font-semibold", `PERHATIAN: ${st.chipInfo.voltage}`];
   vBadge.className = `min-h-[36px] px-2.5 rounded-[8px] font-mono text-xs flex items-center ${cls}`;
   vBadge.textContent = txt;
 }
@@ -107,7 +114,6 @@ function renderTelemetry(st) {
   }
   byId("op-progress").value = st.progressPercent;
   byId("op-stage").textContent = `${st.progressStage} (${Math.round(st.progressPercent)}%)`;
-
   const diffBanner = byId("diff-banner");
   const btnClear = byId("btn-clear-diff");
   if (diffBanner && btnClear) {
@@ -123,30 +129,22 @@ function renderTelemetry(st) {
 function renderAll(st) {
   renderHeader(st);
   renderTelemetry(st);
-  for (const btn of document.querySelectorAll(".pass-btn")) {
-    const on = Number(btn.dataset.passes) === st.readPasses;
-    btn.className = `pass-btn min-h-[36px] rounded-[8px] text-xs font-semibold font-mono cursor-pointer transition-colors ${on ? "bg-accent text-ink" : "bg-surface hover:bg-hover text-muted"}`;
-  }
+  document.querySelectorAll(".pass-btn").forEach((b) => {
+    const on = Number(b.dataset.passes) === st.readPasses;
+    b.className = `pass-btn min-h-[36px] rounded-[8px] text-xs font-semibold font-mono cursor-pointer transition-colors ${on ? "bg-accent text-ink" : "bg-surface hover:bg-hover text-muted"}`;
+  });
   byId("btn-read-label").textContent = st.readPasses === 1 ? "Read Chip (1x)" : `Safe Read (${st.readPasses}x MD5)`;
-  for (const btn of document.querySelectorAll(".tab-btn")) {
-    const on = btn.dataset.tab === st.activeTab;
-    btn.className = `tab-btn min-h-[44px] px-4 rounded-[8px] text-sm font-medium cursor-pointer transition-colors ${on ? "bg-accent text-ink" : "bg-transparent hover:bg-hover text-muted"}`;
-  }
-  for (const panel of document.querySelectorAll(".tab-panel")) {
-    panel.classList.toggle("hidden", panel.id !== `panel-${st.activeTab}`);
-  }
-  for (const id of BUSY_IDS) {
-    const el = byId(id);
-    if (el) el.disabled = st.busy;
-  }
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    const on = b.dataset.tab === st.activeTab;
+    b.className = `tab-btn min-h-[44px] px-4 rounded-[8px] text-sm font-medium cursor-pointer transition-colors ${on ? "bg-accent text-ink" : "bg-transparent hover:bg-hover text-muted"}`;
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `panel-${st.activeTab}`));
+  BUSY_IDS.forEach((id) => { const el = byId(id); if (el) el.disabled = st.busy; });
   renderHexView(st);
   renderDmiPanel(st, { onBufferUpdated, onError: showBsod });
-  renderMePanel(st, { onBufferUpdated, onError: showBsod, onOpenMeClean: openMeCleanModal });
+  renderMePanel(st, { onBufferUpdated, onError: showBsod, onOpenMeClean: openMeCleanModal, runTask });
   const logOut = byId("log-output");
-  if (logOut) {
-    logOut.textContent = st.logs.join("\n") || "Menunggu aktivitas...";
-    logOut.scrollTop = logOut.scrollHeight;
-  }
+  if (logOut) { logOut.textContent = st.logs.join("\n") || "Menunggu aktivitas..."; logOut.scrollTop = logOut.scrollHeight; }
   const toast = byId("toast");
   if (toast) {
     toast.classList.toggle("hidden", !st.toast);
@@ -157,9 +155,16 @@ function renderAll(st) {
   }
 }
 
+async function runExclusive(fn) {
+  if (getState().busy || dialogPending) return;
+  dialogPending = true;
+  try { await fn(); } finally { dialogPending = false; }
+}
+
 async function execHw(action, fn) {
-  if (!(await gateHardwareAction(action, getState(), doBackupNow))) return;
-  await fn();
+  let ok = false;
+  await runExclusive(async () => { ok = await gateHardwareAction(action, getState(), doBackupNow); });
+  if (ok) await fn();
 }
 
 function bindEvents() {
@@ -167,20 +172,18 @@ function bindEvents() {
   document.querySelectorAll(".pass-btn").forEach((b) => b.addEventListener("click", () => setState({ readPasses: Number(b.dataset.passes) })));
   onClick("btn-about", openAboutModal);
   onClick("btn-changelog", openChangelogModal);
-  onClick("btn-open-injector", openInjectorModal);
-  onClick("btn-open-me", openMeCleanModal);
-  onClick("btn-backup", doBackupNow);
+  onClick("btn-open-injector", () => { if (!dialogPending) openInjectorModal(); });
+  onClick("btn-open-me", () => { if (!dialogPending) openMeCleanModal(); });
+  onClick("btn-backup", () => runExclusive(doBackupNow));
   onClick("btn-log-clear", clearLogs);
-
   byId("chip-select")?.addEventListener("change", async (e) => {
     if (!e.target.value) return;
     try {
       const info = await invokeCmd("select_chip", { chip: e.target.value });
       setState({ selectedChip: e.target.value, chipInfo: info, wpStatus: null });
       appendLog(`Chip dipilih: ${e.target.value} (${info.voltage}, ${info.size_kb} KB)`);
-    } catch (err) { showBsod(err); }
+    } catch (err) { e.target.value = getState().selectedChip; showBsod(err); }
   });
-
   onClick("btn-detect", async () => {
     try {
       const res = await runTask("Detect Chip", () => invokeCmd("detect_chip"));
@@ -189,12 +192,8 @@ function bindEvents() {
       playSuccess();
       appendLog(`Terdeteksi ${res.chips.length} kandidat chip. Aktif: ${res.selected} (${res.chip_info.voltage})`);
       showToast(`Chip terdeteksi: ${res.selected}`, "info");
-    } catch (err) {
-      setState({ chips: [], selectedChip: "", chipInfo: null, wpStatus: null });
-      throw err;
-    }
+    } catch (err) { setState({ chips: [], selectedChip: "", chipInfo: null, wpStatus: null }); throw err; }
   });
-
   onClick("btn-read", () => execHw("read", async () => {
     const passes = getState().readPasses;
     const summary = await runTask(`Read Chip (${passes}x)`, () => invokeCmd("read_bios", { passes }));
@@ -204,7 +203,6 @@ function bindEvents() {
     showToast(`Read ${passes}x sukses (${fmtSize(summary.size_bytes)})`, "info");
     await onBufferUpdated(summary);
   }));
-
   for (const [id, action, label, cmd, showDur] of SIMPLE_HW_OPS) {
     onClick(id, () => execHw(action, async () => {
       const res = await runTask(label, () => invokeCmd(cmd));
@@ -213,8 +211,7 @@ function bindEvents() {
       showToast(showDur ? `${res.message} (${(res.duration_ms / 1000).toFixed(1)}s)` : res.message, "info");
     }));
   }
-
-  for (const [id, action, label, cmd] of [["btn-wp-check", "check_wp", "Cek Write-Protect", "check_wp"], ["btn-wp-disable", "disable_wp", "Buka Write-Protect", "disable_wp"]]) {
+  for (const [id, action, label, cmd] of WP_OPS) {
     onClick(id, () => execHw(action, async () => {
       const wp = await runTask(label, () => invokeCmd(cmd));
       if (!wp) return;
@@ -224,41 +221,41 @@ function bindEvents() {
       showToast(`Status WP: ${wp.mode}`, wp.enabled ? "warn" : "info");
     }));
   }
-
-  onClick("btn-load", async () => {
+  onClick("btn-load", () => runExclusive(async () => {
     const path = await openFileDialog({ title: "Muat File BIOS (.bin / .rom)" });
     if (!path) return;
-    const summary = await invokeCmd("load_file", { path });
+    const summary = await runTask("Muat File", () => invokeCmd("load_file", { path }));
+    if (!summary) return;
     playSuccess();
     appendLog(`File dimuat: ${summary.source_name} (${summary.size_bytes} B, MD5 ${summary.md5})`);
     showToast(`File dimuat: ${summary.source_name}`, "info");
     await onBufferUpdated(summary);
-  });
-
-  onClick("btn-compare", async () => {
+  }));
+  onClick("btn-compare", () => runExclusive(async () => {
     const path = await openFileDialog({ title: "Pilih File Pembanding (.bin)" });
     if (!path) return;
-    const res = await invokeCmd("compare_file", { path });
+    const res = await runTask("Compare", () => invokeCmd("compare_file", { path }));
+    if (!res) return;
     setState({ compareResult: res });
     appendLog(`Compare: ${res.message}`);
-    showToast(res.identical ? "File 100% IDENTIK" : `Ditemukan ${res.diff_count} byte beda`, res.identical ? "info" : "warn");
+    const toastMsg = res.identical ? "File 100% IDENTIK"
+      : !res.size_match ? "Ukuran file berbeda - tidak bisa diff byte-per-byte"
+      : `Ditemukan ${res.diff_count} byte beda`;
+    showToast(toastMsg, res.identical ? "info" : "warn");
     await loadHexPage(res.first_offset !== null ? Math.floor(res.first_offset / 16) * 16 : 0, showBsod);
-  });
-
+  }));
   onClick("btn-clear-diff", async () => {
     await invokeCmd("clear_diff");
     setState({ compareResult: null });
     await loadHexPage(getState().hexOffset, showBsod);
   });
-
-  onClick("btn-log-save", async () => {
+  onClick("btn-log-save", () => runExclusive(async () => {
     const content = getState().logs.join("\n") || "(log kosong)";
     const path = await saveFileDialog({ title: "Simpan Log Operasi", defaultPath: "bios_flasher_session.log", filters: [{ name: "Log", extensions: ["log", "txt"] }] });
     if (!path) return;
     await invokeCmd("save_diagnostic_log", { path, content });
     showToast("Log sesi tersimpan", "info");
-  });
-
+  }));
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
       e.preventDefault();
@@ -269,10 +266,7 @@ function bindEvents() {
 }
 
 async function pollUsb() {
-  try {
-    const ok = await invokeCmd("check_usb");
-    if (ok !== getState().usbConnected) setState({ usbConnected: ok });
-  } catch { /* ignore outside Tauri */ }
+  try { const ok = await invokeCmd("check_usb"); if (ok !== getState().usbConnected) setState({ usbConnected: ok }); } catch { /* outside Tauri */ }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
