@@ -15,7 +15,7 @@ use crate::chips::{lookup_chip, resolve_resource, validate_chip_name, ChipInfo};
 use crate::diff::{compute_diff, md5_hex, CompareResult};
 use crate::dmi::{inject_dmi_bytes, overwrite_dmi_in_place};
 use crate::error::DiagnosticError;
-use crate::flashrom::*;
+use crate::flashrom::{check_blank_bytes, check_usb_present, emit_log, ensure_usb, exec_instant_flash, exec_read_multipass, parse_detect_output, parse_verify_output, parse_wp_output, run_flashrom_raw, run_flashrom_streaming, selected_chip_or_err, validate_passes, DetectResult, OpResult, WpStatus};
 use crate::hex::{build_hex_page, search_buffer, HexPage, SearchHit};
 use crate::me::{clean_me_with_script, extract_me_bytes, replace_me_bytes};
 use crate::state::{basename_of, read_bounded_file, write_bounded_file, AppState, BackupResult, BufferSummary, MAX_BIOS_BYTES, MAX_LOG_BYTES};

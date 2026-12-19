@@ -1,14 +1,10 @@
 import { playSuccess } from "./audio.js";
 import { svgIcon } from "./icons.js";
-import { getState, showToast } from "./store.js";
+import { escHtml, fmtHex, getState, showToast } from "./store.js";
 import { invokeCmd, normalizeError } from "./tauri-api.js";
 
-function esc(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
 function fmtOff(off) {
-  return off > 0 ? `0x${off.toString(16).toUpperCase().padStart(8, "0")}` : "Ambigu / Read-only";
+  return off > 0 ? fmtHex(off) : "Ambigu / Read-only";
 }
 
 let editingKey = null;
@@ -50,12 +46,12 @@ export function renderDmiPanel(state, handlers, force = false) {
     if (isEditing) {
       return `<div class="rounded-[12px] bg-elevated p-3 flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-muted">${esc(r.label)}</span>
+          <span class="text-xs font-medium text-muted">${escHtml(r.label)}</span>
           <span class="text-xs font-mono text-subtle">Offset ${fmtOff(r.off)} | Maks ${r.val.length} byte</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="dmi-edit-input" type="text" value="${esc(r.val)}" maxlength="${r.val.length}" class="flex-1 min-w-[220px] min-h-[44px] px-3 rounded-[8px] bg-canvas text-ink font-mono text-sm">
-          <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-save="${r.key}" data-off="${r.off}" data-old="${esc(r.val)}" class="min-h-[44px] px-4 rounded-[8px] bg-accent hover:bg-accent-hi text-ink text-xs font-semibold cursor-pointer transition-colors disabled:opacity-40">Simpan</button>
+          <input id="dmi-edit-input" type="text" value="${escHtml(r.val)}" maxlength="${r.val.length}" class="flex-1 min-w-[220px] min-h-[44px] px-3 rounded-[8px] bg-canvas text-ink font-mono text-sm">
+          <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-save="${r.key}" data-off="${r.off}" data-old="${escHtml(r.val)}" class="min-h-[44px] px-4 rounded-[8px] bg-accent hover:bg-accent-hi text-ink text-xs font-semibold cursor-pointer transition-colors disabled:opacity-40">Simpan</button>
           <button type="button" ${savingEdit ? "disabled" : ""} data-dmi-cancel="1" class="min-h-[44px] px-4 rounded-[8px] bg-surface hover:bg-hover text-muted text-xs font-medium cursor-pointer transition-colors">Batal</button>
         </div>
       </div>`;
@@ -63,12 +59,12 @@ export function renderDmiPanel(state, handlers, force = false) {
 
     return `<div class="rounded-[12px] bg-elevated p-3 flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
-        <p class="text-xs text-muted m-0">${esc(r.label)}</p>
-        <p class="text-sm font-mono text-ink mt-0.5 mb-0 break-all">${esc(r.val)}</p>
+        <p class="text-xs text-muted m-0">${escHtml(r.label)}</p>
+        <p class="text-sm font-mono text-ink mt-0.5 mb-0 break-all">${escHtml(r.val)}</p>
         <p class="text-xs font-mono text-subtle mt-0.5 mb-0">${fmtOff(r.off)}</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        ${found ? `<button type="button" data-dmi-copy="${esc(r.val)}" class="min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-ink text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">${svgIcon("copy", "w-4 h-4")}<span>Salin</span></button>` : ""}
+        ${found ? `<button type="button" data-dmi-copy="${escHtml(r.val)}" class="min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-ink text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">${svgIcon("copy", "w-4 h-4")}<span>Salin</span></button>` : ""}
         ${editable ? `<button type="button" data-dmi-edit="${r.key}" class="min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-ink text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">${svgIcon("edit", "w-4 h-4")}<span>Edit</span></button>` : ""}
       </div>
     </div>`;
@@ -78,11 +74,11 @@ export function renderDmiPanel(state, handlers, force = false) {
     <div class="grid grid-cols-2 gap-3">
       <div class="rounded-[12px] bg-elevated p-3">
         <p class="text-xs text-subtle m-0">Merek Perangkat</p>
-        <p class="text-base font-semibold text-ink mt-1 mb-0">${esc(dmi.brand)}</p>
+        <p class="text-base font-semibold text-ink mt-1 mb-0">${escHtml(dmi.brand)}</p>
       </div>
       <div class="rounded-[12px] bg-elevated p-3">
         <p class="text-xs text-subtle m-0">Model / Seri</p>
-        <p class="text-base font-semibold text-ink mt-1 mb-0">${esc(dmi.model)}</p>
+        <p class="text-base font-semibold text-ink mt-1 mb-0">${escHtml(dmi.model)}</p>
       </div>
     </div>
     <div class="flex flex-col gap-2">${rowsHtml}</div>

@@ -4,7 +4,7 @@ use md5::{Digest, Md5};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
-pub const MAX_DIFF_OFFSETS: usize = 1000;
+const MAX_DIFF_OFFSETS: usize = 1000;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CompareResult {

@@ -13,7 +13,7 @@ use std::sync::OnceLock;
 use std::time::Instant;
 use tauri::Emitter;
 
-pub const CH341A_USB_ID: &str = "1a86:5512";
+const CH341A_USB_ID: &str = "1a86:5512";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DetectResult {
@@ -56,7 +56,7 @@ pub fn emit_log(window: &tauri::Window, msg: &str) {
     let _ = window.emit("operation-log", LogPayload { message: msg.to_string() });
 }
 
-pub fn emit_progress(window: &tauri::Window, percent: f64, stage: &str) {
+fn emit_progress(window: &tauri::Window, percent: f64, stage: &str) {
     let _ = window.emit(
         "operation-progress",
         ProgressPayload { percent: percent.clamp(0.0, 100.0), stage: stage.to_string() },

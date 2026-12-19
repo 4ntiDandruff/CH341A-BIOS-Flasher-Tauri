@@ -51,7 +51,7 @@ fn heuristic_1v8_regex() -> &'static Regex {
     })
 }
 
-pub fn is_heuristic_1v8(chip_name: &str) -> bool {
+fn is_heuristic_1v8(chip_name: &str) -> bool {
     heuristic_1v8_regex().is_match(chip_name)
 }
 
@@ -78,9 +78,9 @@ pub fn validate_chip_name(raw: &str) -> Result<String, DiagnosticError> {
             format!("chip: {:?}", raw)
         ));
     }
-    let ok = trimmed
-        .bytes()
-        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'/' | b'+' | b'-' | b'(' | b')'));
+    let ok = trimmed.bytes().all(|b| {
+        b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'/' | b'+' | b'-' | b'(' | b')')
+    });
     if !ok {
         return Err(diagnose_err!(
             "ERR_CHIP_EMPTY_0x105",
@@ -157,7 +157,9 @@ pub fn lookup_chip(db: &HashMap<String, ChipRecord>, chip: &str) -> ChipInfo {
             }
         }
         if let Some((first_key, first_rec)) = best_matches.first() {
-            let uniform_voltage = best_matches.iter().all(|(_, r)| r.voltage == first_rec.voltage);
+            let uniform_voltage = best_matches
+                .iter()
+                .all(|(_, r)| r.voltage == first_rec.voltage);
             if uniform_voltage {
                 return from_record(first_key, first_rec);
             }

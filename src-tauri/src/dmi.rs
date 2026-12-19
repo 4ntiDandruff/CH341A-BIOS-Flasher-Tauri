@@ -4,7 +4,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
-pub const DMI_BLOCK_SIZE: usize = 0x10000;
+const DMI_BLOCK_SIZE: usize = 0x10000;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DmiInfo {

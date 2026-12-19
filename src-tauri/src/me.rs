@@ -44,7 +44,7 @@ fn read_u32_le(data: &[u8], off: usize) -> Option<u32> {
     Some(u32::from_le_bytes([slice[0], slice[1], slice[2], slice[3]]))
 }
 
-pub fn find_ifd_pos(data: &[u8]) -> Option<usize> {
+fn find_ifd_pos(data: &[u8]) -> Option<usize> {
     if read_u32_le(data, 0x10) == Some(IFD_FLVALSIG_U32) {
         Some(0x10)
     } else if read_u32_le(data, 0x00) == Some(IFD_FLVALSIG_U32) {

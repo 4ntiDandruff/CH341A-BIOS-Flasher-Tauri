@@ -3,7 +3,7 @@ use crate::error::DiagnosticError;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
-pub const DEFAULT_HEX_LIMIT: usize = 4096;
+const DEFAULT_HEX_LIMIT: usize = 4096;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct HexRow {
@@ -85,7 +85,11 @@ pub fn build_hex_page(
         for (i, &b) in slice.iter().enumerate() {
             bytes.push(format!("{:02X}", b));
             diff_mask.push(diff_offsets.contains(&(pos + i)));
-            ascii.push(if (0x20..=0x7E).contains(&b) { b as char } else { '.' });
+            ascii.push(if (0x20..=0x7E).contains(&b) {
+                b as char
+            } else {
+                '.'
+            });
         }
         rows.push(HexRow {
             offset: pos,
@@ -122,7 +126,11 @@ pub fn search_buffer(
         return Err(diagnose_err!(
             "ERR_HEX_RANGE_0x403",
             "Start offset pencarian di luar ukuran buffer",
-            format!("start_offset: 0x{:X}, total_size: 0x{:X}", start_offset, data.len())
+            format!(
+                "start_offset: 0x{:X}, total_size: 0x{:X}",
+                start_offset,
+                data.len()
+            )
         ));
     }
 
@@ -145,7 +153,10 @@ pub fn search_buffer(
         });
     }
 
-    if let Some(rel) = data[start_offset..].windows(needle.len()).position(|w| w == needle.as_slice()) {
+    if let Some(rel) = data[start_offset..]
+        .windows(needle.len())
+        .position(|w| w == needle.as_slice())
+    {
         Ok(SearchHit {
             found: true,
             offset: Some(start_offset + rel),
@@ -163,20 +174,35 @@ pub fn search_buffer(
 }
 
 fn parse_search_query(trimmed: &str) -> Result<(Vec<u8>, &'static str), DiagnosticError> {
-    if let Some(rest) = trimmed.strip_prefix("hex:").or_else(|| trimmed.strip_prefix("HEX:")) {
+    if let Some(rest) = trimmed
+        .strip_prefix("hex:")
+        .or_else(|| trimmed.strip_prefix("HEX:"))
+    {
         return Ok((decode_hex_bytes(rest)?, "hex"));
     }
-    if let Some(rest) = trimmed.strip_prefix("ascii:").or_else(|| trimmed.strip_prefix("ASCII:")) {
+    if let Some(rest) = trimmed
+        .strip_prefix("ascii:")
+        .or_else(|| trimmed.strip_prefix("ASCII:"))
+    {
         if rest.is_empty() {
-            return Err(diagnose_err!("ERR_HEX_RANGE_0x403", "Query ASCII kosong", "query: ascii:"));
+            return Err(diagnose_err!(
+                "ERR_HEX_RANGE_0x403",
+                "Query ASCII kosong",
+                "query: ascii:"
+            ));
         }
         return Ok((rest.as_bytes().to_vec(), "ascii"));
     }
-    if let Some(rest) = trimmed.strip_prefix("0x").or_else(|| trimmed.strip_prefix("0X")) {
+    if let Some(rest) = trimmed
+        .strip_prefix("0x")
+        .or_else(|| trimmed.strip_prefix("0X"))
+    {
         return Ok((decode_hex_bytes(rest)?, "hex"));
     }
 
-    let is_hex_chars = trimmed.chars().all(|c| c.is_ascii_hexdigit() || c.is_ascii_whitespace());
+    let is_hex_chars = trimmed
+        .chars()
+        .all(|c| c.is_ascii_hexdigit() || c.is_ascii_whitespace());
     let has_space = trimmed.chars().any(|c| c.is_ascii_whitespace());
     let has_digit = trimmed.chars().any(|c| c.is_ascii_digit());
     if is_hex_chars && (has_space || (has_digit && trimmed.len() >= 2)) {
@@ -188,7 +214,10 @@ fn parse_search_query(trimmed: &str) -> Result<(Vec<u8>, &'static str), Diagnost
 
 fn decode_hex_bytes(raw: &str) -> Result<Vec<u8>, DiagnosticError> {
     let compact: String = raw.chars().filter(|c| !c.is_ascii_whitespace()).collect();
-    if compact.is_empty() || !compact.len().is_multiple_of(2) || !compact.chars().all(|c| c.is_ascii_hexdigit()) {
+    if compact.is_empty()
+        || !compact.len().is_multiple_of(2)
+        || !compact.chars().all(|c| c.is_ascii_hexdigit())
+    {
         return Err(diagnose_err!(
             "ERR_HEX_RANGE_0x403",
             "Format hex tidak valid (wajib pasangan digit 0-9 A-F)",

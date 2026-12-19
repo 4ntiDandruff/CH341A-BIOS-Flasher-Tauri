@@ -37,7 +37,10 @@ fn test_key_offset_akurat_walau_byte_biner() {
 
     let info = extract_dmi_and_key(&bios);
     assert_eq!(info.windows_key_offset, true_off);
-    assert_eq!(&bios[info.windows_key_offset..info.windows_key_offset + 5], b"VK7JG");
+    assert_eq!(
+        &bios[info.windows_key_offset..info.windows_key_offset + 5],
+        b"VK7JG"
+    );
 }
 
 #[test]

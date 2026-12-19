@@ -7,7 +7,13 @@ use crate::me::{
 use crate::tempfile::TempFile;
 use std::collections::HashSet;
 
-fn make_ifd_bios(total_len: usize, ifd_pos: usize, frba_unit: u32, me_base_4k: u32, me_limit_4k: u32) -> Vec<u8> {
+fn make_ifd_bios(
+    total_len: usize,
+    ifd_pos: usize,
+    frba_unit: u32,
+    me_base_4k: u32,
+    me_limit_4k: u32,
+) -> Vec<u8> {
     let mut data = vec![0xAAu8; total_len];
     data[ifd_pos..ifd_pos + 4].copy_from_slice(&IFD_FLVALSIG_U32.to_le_bytes());
     let flmap0: u32 = frba_unit << 16;
@@ -48,7 +54,10 @@ fn test_me_ifd_dynamic_frba_dan_platform() {
     assert!(!info_no_ifd.ifd_valid);
 
     let non_intel = vec![0x55u8; 0x4000];
-    assert_eq!(analyze_me_region(&non_intel).platform, "Non-Intel / Unknown");
+    assert_eq!(
+        analyze_me_region(&non_intel).platform,
+        "Non-Intel / Unknown"
+    );
 }
 
 #[test]
@@ -61,10 +70,25 @@ fn test_extract_dan_replace_me_donor_aman() {
     let mut donor = vec![0x33u8; 0x4000];
     donor[0x10..0x14].copy_from_slice(b"$FPT");
     let patched = replace_me_bytes(&bios, &donor).unwrap();
-    assert_eq!(&patched[0..0x3000], &bios[0..0x3000], "byte sebelum FREG2 wajib utuh");
-    assert_eq!(&patched[0x3000..0x7000], &donor[..], "donor wajib tersalin tepat");
-    assert!(patched[0x7000..=0xAFFF].iter().all(|&b| b == 0xFF), "sisa slot wajib 0xFF");
-    assert_eq!(&patched[0xB000..], &bios[0xB000..], "byte setelah FREG2 wajib utuh");
+    assert_eq!(
+        &patched[0..0x3000],
+        &bios[0..0x3000],
+        "byte sebelum FREG2 wajib utuh"
+    );
+    assert_eq!(
+        &patched[0x3000..0x7000],
+        &donor[..],
+        "donor wajib tersalin tepat"
+    );
+    assert!(
+        patched[0x7000..=0xAFFF].iter().all(|&b| b == 0xFF),
+        "sisa slot wajib 0xFF"
+    );
+    assert_eq!(
+        &patched[0xB000..],
+        &bios[0xB000..],
+        "byte setelah FREG2 wajib utuh"
+    );
 
     let err_no_ifd = extract_me_bytes(&[0xFFu8; 0x4000]).unwrap_err();
     assert_eq!(err_no_ifd.code, "ERR_ME_NO_IFD_0x308");
@@ -90,16 +114,24 @@ fn test_clean_me_modes_dan_mock_script() {
     )
     .unwrap();
 
-    let res_strip = clean_me_with_script(&[1, 2, 3, 4], "python_strip", "python3", script.path()).unwrap();
+    let res_strip =
+        clean_me_with_script(&[1, 2, 3, 4], "python_strip", "python3", script.path()).unwrap();
     assert_eq!(res_strip, b"STRP");
 
-    let res_soft = clean_me_with_script(&[1, 2, 3, 4], "python_soft", "python3", script.path()).unwrap();
+    let res_soft =
+        clean_me_with_script(&[1, 2, 3, 4], "python_soft", "python3", script.path()).unwrap();
     assert_eq!(res_soft, b"SOFT");
 
     let err_mode = clean_me_with_script(&[1, 2], "flag", "python3", script.path()).unwrap_err();
     assert_eq!(err_mode.code, "ERR_ME_MODE_UNSUPPORTED_0x307");
 
-    let err_spawn = clean_me_with_script(&[1, 2], "python_strip", "nonexistent_py_bin_xyz", script.path()).unwrap_err();
+    let err_spawn = clean_me_with_script(
+        &[1, 2],
+        "python_strip",
+        "nonexistent_py_bin_xyz",
+        script.path(),
+    )
+    .unwrap_err();
     assert_eq!(err_spawn.code, "ERR_ME_SPAWN_FAIL_0x306");
 }
 
@@ -118,8 +150,14 @@ fn test_compare_diff_dan_cap_1000() {
     let (r_sz, _) = compute_diff(&[1u8; 100], &[1u8; 200]).unwrap();
     assert!(!r_sz.size_match && r_sz.message.contains("Size beda"));
 
-    assert_eq!(compute_diff(&[], &[1]).unwrap_err().code, "ERR_BUFFER_EMPTY_0x106");
-    assert_eq!(compute_diff(&[1], &[]).unwrap_err().code, "ERR_DIFF_EMPTY_0x402");
+    assert_eq!(
+        compute_diff(&[], &[1]).unwrap_err().code,
+        "ERR_BUFFER_EMPTY_0x106"
+    );
+    assert_eq!(
+        compute_diff(&[1], &[]).unwrap_err().code,
+        "ERR_DIFF_EMPTY_0x402"
+    );
 
     let (r_cap, off_cap) = compute_diff(&[0u8; 5000], &[1u8; 5000]).unwrap();
     assert_eq!(r_cap.diff_count, 5000);
@@ -151,8 +189,14 @@ fn test_hex_paging_dan_search_next() {
     assert_eq!(hit_hex.offset, Some(0x200));
     assert_eq!(hit_hex.mode, "hex");
 
-    assert_eq!(search_buffer(&data, "0xABC", 0).unwrap_err().code, "ERR_HEX_RANGE_0x403");
-    assert_eq!(build_hex_page(&data, &diffs, 8192, 4096).unwrap_err().code, "ERR_HEX_RANGE_0x403");
+    assert_eq!(
+        search_buffer(&data, "0xABC", 0).unwrap_err().code,
+        "ERR_HEX_RANGE_0x403"
+    );
+    assert_eq!(
+        build_hex_page(&data, &diffs, 8192, 4096).unwrap_err().code,
+        "ERR_HEX_RANGE_0x403"
+    );
 }
 
 #[test]
@@ -161,8 +205,15 @@ fn test_freg2_tolak_base_nol_dan_prioritaskan_fpt_dalam_freg2() {
     zero_freg2[0x10..0x14].copy_from_slice(&IFD_FLVALSIG_U32.to_le_bytes());
     zero_freg2[0x14..0x18].copy_from_slice(&(0x04u32 << 16).to_le_bytes());
     zero_freg2[0x48..0x4C].copy_from_slice(&0u32.to_le_bytes());
-    assert_eq!(parse_ifd_freg2(&zero_freg2), None, "FREG2 base=0 tidak boleh menimpa IFD");
-    assert_eq!(extract_me_bytes(&zero_freg2).unwrap_err().code, "ERR_ME_NO_IFD_0x308");
+    assert_eq!(
+        parse_ifd_freg2(&zero_freg2),
+        None,
+        "FREG2 base=0 tidak boleh menimpa IFD"
+    );
+    assert_eq!(
+        extract_me_bytes(&zero_freg2).unwrap_err().code,
+        "ERR_ME_NO_IFD_0x308"
+    );
 
     let mut bios = make_ifd_bios(0x20000, 0x10, 0x04, 0x03, 0x0A);
     bios[0x1200..0x1204].copy_from_slice(b"$FPT"); // string palsu di luar FREG2

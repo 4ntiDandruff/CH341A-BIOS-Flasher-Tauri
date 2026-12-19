@@ -36,17 +36,32 @@ fn test_validate_chip_name() {
     assert!(validate_chip_name("W25Q128JV").is_ok());
     assert!(validate_chip_name("GD25Q64(B)").is_ok());
     assert!(validate_chip_name("EN25Q32(A/B)").is_ok());
-    assert_eq!(validate_chip_name("").unwrap_err().code, "ERR_CHIP_EMPTY_0x105");
-    assert_eq!(validate_chip_name("-p").unwrap_err().code, "ERR_CHIP_EMPTY_0x105");
-    assert_eq!(validate_chip_name("W25Q64;rm").unwrap_err().code, "ERR_CHIP_EMPTY_0x105");
+    assert_eq!(
+        validate_chip_name("").unwrap_err().code,
+        "ERR_CHIP_EMPTY_0x105"
+    );
+    assert_eq!(
+        validate_chip_name("-p").unwrap_err().code,
+        "ERR_CHIP_EMPTY_0x105"
+    );
+    assert_eq!(
+        validate_chip_name("W25Q64;rm").unwrap_err().code,
+        "ERR_CHIP_EMPTY_0x105"
+    );
 }
 
 #[test]
 fn test_appstate_hardware_lock_dan_panic_recovery() {
     let state = AppState::default();
     let lock = state.acquire_hw_lock().unwrap();
-    assert_eq!(state.acquire_hw_lock().err().unwrap().code, "ERR_HW_BUSY_0x100");
-    assert_eq!(state.ensure_not_busy().unwrap_err().code, "ERR_HW_BUSY_0x100");
+    assert_eq!(
+        state.acquire_hw_lock().err().unwrap().code,
+        "ERR_HW_BUSY_0x100"
+    );
+    assert_eq!(
+        state.ensure_not_busy().unwrap_err().code,
+        "ERR_HW_BUSY_0x100"
+    );
     drop(lock);
     assert!(state.ensure_not_busy().is_ok());
 
@@ -55,7 +70,10 @@ fn test_appstate_hardware_lock_dan_panic_recovery() {
         panic!("simulasi panic hardware");
     }));
     assert!(res.is_err());
-    assert!(state.ensure_not_busy().is_ok(), "HardwareLock wajib lepas saat panic");
+    assert!(
+        state.ensure_not_busy().is_ok(),
+        "HardwareLock wajib lepas saat panic"
+    );
 }
 
 #[test]
@@ -69,7 +87,10 @@ fn test_buffer_state_machine_dan_atomic_diff_reset() {
 
     g.mutate_buffer(vec![0xBB; 256]);
     let s = g.summary();
-    assert!(s.dirty && s.diff_count == 0, "mutasi wajib kosongkan diff_offsets");
+    assert!(
+        s.dirty && s.diff_count == 0,
+        "mutasi wajib kosongkan diff_offsets"
+    );
 
     g.mark_saved("backup.bin".to_string());
     let s2 = g.summary();
@@ -99,45 +120,71 @@ fn test_flashrom_pure_parsers() {
     let out_single = r#"Found Winbond flash chip "W25Q128.V" (16384 kB, SPI) on ch341a_spi."#;
     assert_eq!(parse_detect_output(out_single), vec!["W25Q128.V"]);
 
-    let out_multi = "Multiple flash chip definitions match the detected chip(s): \"W25Q64BV\", \"W25Q64FV\"";
+    let out_multi =
+        "Multiple flash chip definitions match the detected chip(s): \"W25Q64BV\", \"W25Q64FV\"";
     assert_eq!(parse_detect_output(out_multi), vec!["W25Q64BV", "W25Q64FV"]);
 
     let out_id = r#"Identified GigaDevice SPI chip "GD25Q64(B)""#;
     assert_eq!(parse_detect_output(out_id), vec!["GD25Q64(B)"]);
 
     assert!(parse_verify_output("Verifying flash... VERIFIED.").is_ok());
-    assert_eq!(parse_verify_output("FAILED at 0x000010").unwrap_err().code, "ERR_VERIFY_MISMATCH_0x103");
+    assert_eq!(
+        parse_verify_output("FAILED at 0x000010").unwrap_err().code,
+        "ERR_VERIFY_MISMATCH_0x103"
+    );
 
     assert!(check_blank_bytes(&[0xFF; 64]).is_ok());
     let blank_err = check_blank_bytes(&[0xFF, 0xFF, 0x5A, 0xFF]).unwrap_err();
     assert_eq!(blank_err.code, "ERR_BLANK_NOT_EMPTY_0x107");
     assert!(blank_err.message.contains("0x00000002") && blank_err.message.contains("0x5A"));
 
-    let wp = parse_wp_output("Protection mode: hardware\nProtection range: start=0x00000000 len=0x00800000\n");
+    let wp = parse_wp_output(
+        "Protection mode: hardware\nProtection range: start=0x00000000 len=0x00800000\n",
+    );
     assert!(wp.supported && wp.enabled && wp.mode == "hardware");
 
-    let wp_off = parse_wp_output("Protection mode: disabled\nProtection range: start=0x00000000 len=0x00000000\n");
+    let wp_off = parse_wp_output(
+        "Protection mode: disabled\nProtection range: start=0x00000000 len=0x00000000\n",
+    );
     assert!(wp_off.supported && !wp_off.enabled);
 
-    assert_eq!(validate_passes(0).unwrap_err().code, "ERR_READ_INVALID_PASS_0x111");
-    assert_eq!(validate_passes(4).unwrap_err().code, "ERR_READ_INVALID_PASS_0x111");
+    assert_eq!(
+        validate_passes(0).unwrap_err().code,
+        "ERR_READ_INVALID_PASS_0x111"
+    );
+    assert_eq!(
+        validate_passes(4).unwrap_err().code,
+        "ERR_READ_INVALID_PASS_0x111"
+    );
     assert!(verify_multipass_md5(&[vec![1, 2, 3], vec![1, 2, 3]]).is_ok());
     assert_eq!(
-        verify_multipass_md5(&[vec![1, 2, 3], vec![1, 2, 4]]).unwrap_err().code,
+        verify_multipass_md5(&[vec![1, 2, 3], vec![1, 2, 4]])
+            .unwrap_err()
+            .code,
         "ERR_READ_UNSTABLE_0x108"
     );
 }
 
 #[test]
 fn test_audit_wp_flashrom_v16_length_dan_lookup_1v8_aman() {
-    let wp_v16 = "Protection range: start=0x00000000 length=0x00000000 (none)\nProtection mode: disabled\n";
+    let wp_v16 =
+        "Protection range: start=0x00000000 length=0x00000000 (none)\nProtection mode: disabled\n";
     let parsed = parse_wp_output(wp_v16);
-    assert!(parsed.supported && !parsed.enabled, "flashrom 1.6 length=0x00000000 wajib enabled=false");
+    assert!(
+        parsed.supported && !parsed.enabled,
+        "flashrom 1.6 length=0x00000000 wajib enabled=false"
+    );
 
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/chips.json");
     let db = load_chip_db(&path).unwrap();
     let ambig = lookup_chip(&db, "W25Q128");
-    assert_ne!(ambig.voltage, "3.3V", "query ambigu 1.8V/3.3V dilarang lolos sebagai 3.3V");
+    assert_ne!(
+        ambig.voltage, "3.3V",
+        "query ambigu 1.8V/3.3V dilarang lolos sebagai 3.3V"
+    );
     let low_v = lookup_chip(&db, "W25Q128JW-CUSTOM");
-    assert!(low_v.voltage.contains("1.8V"), "chip 1.8V tak dikenal dilarang dipetakan ke 3.3V");
+    assert!(
+        low_v.voltage.contains("1.8V"),
+        "chip 1.8V tak dikenal dilarang dipetakan ke 3.3V"
+    );
 }

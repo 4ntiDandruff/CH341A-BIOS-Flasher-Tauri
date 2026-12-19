@@ -102,3 +102,7 @@ export function fmtSize(bytes) {
 export function escHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+
+export function fmtHex(n) {
+  return n === null || n === undefined ? "-" : `0x${Number(n).toString(16).toUpperCase().padStart(8, "0")}`;
+}

@@ -1,13 +1,5 @@
-import { getState, setState, showToast } from "./store.js";
+import { escHtml, fmtHex, getState, setState, showToast } from "./store.js";
 import { invokeCmd, normalizeError } from "./tauri-api.js";
-
-function esc(str) {
-  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function fmtHex(n) {
-  return `0x${Number(n).toString(16).toUpperCase().padStart(8, "0")}`;
-}
 
 let lastHexRenderKey = "";
 
@@ -84,7 +76,7 @@ export function renderHexView(state) {
     const missing = Math.max(0, 16 - row.bytes.length);
     const padSpaces = missing > 0 ? missing * 3 - (row.bytes.length <= 8 ? 1 : 0) : 0;
     const body = row.bytes.length <= 8 ? `${left}${" ".repeat(Math.max(0, padSpaces + 2))}` : `${left}  ${right}${" ".repeat(padSpaces)}`;
-    return `<div class="whitespace-pre"><span class="text-subtle">${addr}:</span>  <span class="text-ink">${body}</span>  <span class="text-muted">| ${esc(row.ascii)}</span></div>`;
+    return `<div class="whitespace-pre"><span class="text-subtle">${addr}:</span>  <span class="text-ink">${body}</span>  <span class="text-muted">| ${escHtml(row.ascii)}</span></div>`;
   });
   container.innerHTML = lines.join("");
 }

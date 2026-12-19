@@ -70,7 +70,7 @@ impl BufferState {
         self.recompute_metadata();
     }
 
-    pub fn recompute_metadata(&mut self) {
+    fn recompute_metadata(&mut self) {
         self.diff_offsets.clear();
         if self.data.is_empty() {
             self.md5.clear();
@@ -119,7 +119,7 @@ pub struct HardwareLock<'a> {
 }
 
 impl<'a> HardwareLock<'a> {
-    pub fn acquire(busy: &'a AtomicBool) -> Result<Self, DiagnosticError> {
+    fn acquire(busy: &'a AtomicBool) -> Result<Self, DiagnosticError> {
         busy.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
             .map_err(|_| {
                 diagnose_err!(

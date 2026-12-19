@@ -4,11 +4,11 @@ export function isStandard3v3(chipInfo) {
   return Boolean(chipInfo && chipInfo.found === true && chipInfo.voltage === "3.3V");
 }
 
-export function needsBackupGuard(summary) {
+function needsBackupGuard(summary) {
   return Boolean(summary && summary.loaded && (!summary.saved_backup || summary.dirty));
 }
 
-export async function gateVoltageIfNeeded(chipInfo, actionLabel) {
+async function gateVoltageIfNeeded(chipInfo, actionLabel) {
   if (isStandard3v3(chipInfo)) return true;
   const chipName = chipInfo?.name || "Tidak Dikenal";
   const volt = chipInfo?.voltage || "Unknown";
@@ -21,7 +21,7 @@ export async function gateVoltageIfNeeded(chipInfo, actionLabel) {
   );
 }
 
-export async function gateSizeMismatchIfNeeded(chipInfo, summary, actionLabel) {
+async function gateSizeMismatchIfNeeded(chipInfo, summary, actionLabel) {
   if (!chipInfo || !chipInfo.size_kb || !summary?.loaded) return true;
   const expected = chipInfo.size_kb * 1024;
   if (summary.size_bytes === expected) return true;
@@ -31,7 +31,7 @@ export async function gateSizeMismatchIfNeeded(chipInfo, summary, actionLabel) {
   );
 }
 
-export async function gateBackupBeforeDestroy(summary, actionLabel, onSaveBackup) {
+async function gateBackupBeforeDestroy(summary, actionLabel, onSaveBackup) {
   if (!needsBackupGuard(summary)) return true;
   const reason = summary.dirty
     ? "Buffer aktif sudah dimodifikasi dan belum disimpan ke disk."

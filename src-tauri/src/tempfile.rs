@@ -45,7 +45,7 @@ impl TempFile {
         Ok(tmp)
     }
 
-    pub fn write_all(&self, data: &[u8]) -> std::io::Result<()> {
+    fn write_all(&self, data: &[u8]) -> std::io::Result<()> {
         let mut opts = OpenOptions::new();
         opts.write(true).truncate(true);
         #[cfg(unix)]

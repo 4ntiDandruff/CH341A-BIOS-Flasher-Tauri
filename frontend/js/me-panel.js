@@ -1,14 +1,6 @@
 import { playSuccess } from "./audio.js";
-import { appendLog, getState, showToast } from "./store.js";
+import { appendLog, escHtml, fmtHex, getState, showToast } from "./store.js";
 import { askDialog, invokeCmd, normalizeError, openFileDialog, saveFileDialog } from "./tauri-api.js";
-
-function esc(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function fmtHex(n) {
-  return n === null || n === undefined ? "-" : `0x${Number(n).toString(16).toUpperCase().padStart(8, "0")}`;
-}
 
 let lastMeRenderKey = "";
 let meDialogPending = false;
@@ -35,23 +27,23 @@ export function renderMePanel(state, handlers) {
     <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
       <div class="rounded-[12px] bg-elevated p-3">
         <p class="text-xs text-subtle m-0">Platform Deteksi</p>
-        <p class="text-sm font-semibold text-ink mt-1 mb-0">${esc(me.platform)}</p>
+        <p class="text-sm font-semibold text-ink mt-1 mb-0">${escHtml(me.platform)}</p>
       </div>
       <div class="rounded-[12px] bg-elevated p-3">
         <p class="text-xs text-subtle m-0">Versi ME / CSME</p>
-        <p class="text-sm font-mono text-ink mt-1 mb-0">${esc(me.version)}</p>
+        <p class="text-sm font-mono text-ink mt-1 mb-0">${escHtml(me.version)}</p>
       </div>
       <div class="rounded-[12px] ${statusTone} p-3">
         <p class="text-xs opacity-80 m-0">Status Partisi</p>
-        <p class="text-sm font-semibold mt-1 mb-0">${esc(me.status)}</p>
+        <p class="text-sm font-semibold mt-1 mb-0">${escHtml(me.status)}</p>
       </div>
       <div class="rounded-[12px] bg-elevated p-3">
         <p class="text-xs text-subtle m-0">Offset $FPT</p>
-        <p class="text-sm font-mono text-ink mt-1 mb-0">${esc(me.offset)}</p>
+        <p class="text-sm font-mono text-ink mt-1 mb-0">${escHtml(me.offset)}</p>
       </div>
       <div class="rounded-[12px] bg-elevated p-3 col-span-2">
         <p class="text-xs text-subtle m-0">Rentang FREG2 (IFD)</p>
-        <p class="text-sm font-mono text-ink mt-1 mb-0 tabular-nums">${esc(rangeTxt)}</p>
+        <p class="text-sm font-mono text-ink mt-1 mb-0 tabular-nums">${escHtml(rangeTxt)}</p>
       </div>
     </div>
 
