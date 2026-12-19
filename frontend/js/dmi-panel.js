@@ -35,10 +35,10 @@ export function renderDmiPanel(state, handlers, force = false) {
 
   const dmi = state.summary.dmi;
   const rows = [
-    { key: "win_key", label: "Windows OEM Key (MSDM)", val: dmi.windows_key, off: dmi.windows_key_offset },
-    { key: "serial", label: "Serial Number", val: dmi.serial_number, off: dmi.serial_number_offset },
-    { key: "board_id", label: "Board ID", val: dmi.board_id, off: dmi.board_id_offset },
-    { key: "svc_tag", label: "Dell Service Tag", val: dmi.service_tag, off: dmi.service_tag_offset },
+    { key: "win_key", label: "Windows OEM Key", sub: "MSDM", val: dmi.windows_key, off: dmi.windows_key_offset },
+    { key: "serial", label: "Serial Number", sub: "SMBIOS", val: dmi.serial_number, off: dmi.serial_number_offset },
+    { key: "board_id", label: "Board ID", sub: "HP / OEM", val: dmi.board_id, off: dmi.board_id_offset },
+    { key: "svc_tag", label: "Dell Service Tag", sub: "Dell", val: dmi.service_tag, off: dmi.service_tag_offset },
   ];
 
   const rowsHtml = rows.map((r) => {
@@ -61,19 +61,19 @@ export function renderDmiPanel(state, handlers, force = false) {
     }
 
     if (!found) {
-      return `<div class="rounded-[10px] bg-bar px-4 py-2.5 flex items-center justify-between gap-3">
+      return `<div class="rounded-[10px] bg-bar px-4 py-2.5 flex items-center justify-between gap-4">
         <span class="text-xs text-subtle">${escHtml(r.label)}</span>
         <span class="text-xs font-mono text-dim">Tidak ditemukan</span>
       </div>`;
     }
 
-    return `<div class="rounded-[10px] bg-elevated px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="text-xs text-muted">${escHtml(r.label)}</span>
-          <span class="text-xs font-mono text-subtle tabular-nums">${fmtOff(r.off)}</span>
+    return `<div class="rounded-[10px] bg-elevated px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 min-w-0 flex-1">
+        <div class="w-[168px] shrink-0">
+          <p class="text-xs font-medium text-muted m-0">${escHtml(r.label)}</p>
+          <p class="text-xs font-mono text-subtle mt-0.5 mb-0 tabular-nums">${fmtOff(r.off)}</p>
         </div>
-        <p class="text-[15px] font-mono font-medium text-ink mt-1 mb-0 break-all select-text">${escHtml(r.val)}</p>
+        <p class="text-[15px] font-mono font-medium text-ink m-0 break-all select-text">${escHtml(r.val)}</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" data-dmi-copy="${escHtml(r.val)}" class="min-h-[44px] px-3 rounded-[8px] bg-surface hover:bg-hover text-ink text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">${svgIcon("copy", "w-4 h-4")}<span>Salin</span></button>
@@ -82,16 +82,13 @@ export function renderDmiPanel(state, handlers, force = false) {
     </div>`;
   }).join("");
 
-  panel.innerHTML = `<div class="flex flex-col gap-3 max-w-[780px]">
-    <div class="rounded-[12px] bg-elevated px-4 py-3.5 grid grid-cols-2 gap-4">
-      <div class="min-w-0">
-        <p class="text-xs text-subtle m-0">Merek</p>
-        <p class="text-[15px] font-semibold text-ink mt-0.5 mb-0 truncate">${escHtml(dmi.brand)}</p>
+  panel.innerHTML = `<div class="flex flex-col gap-3 max-w-[820px]">
+    <div class="rounded-[12px] bg-elevated px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-widest text-subtle m-0">${escHtml(dmi.brand)}</p>
+        <h2 class="text-lg font-semibold text-ink tracking-[-0.02em] mt-0.5 mb-0">${escHtml(dmi.model)}</h2>
       </div>
-      <div class="min-w-0">
-        <p class="text-xs text-subtle m-0">Model / Seri</p>
-        <p class="text-[15px] font-semibold text-ink mt-0.5 mb-0 truncate">${escHtml(dmi.model)}</p>
-      </div>
+      <span class="text-xs font-mono text-subtle tabular-nums">Identitas SMBIOS / ACPI</span>
     </div>
     <div class="flex flex-col gap-1.5">${rowsHtml}</div>
   </div>`;

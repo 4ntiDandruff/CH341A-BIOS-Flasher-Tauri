@@ -1,11 +1,12 @@
 import { playSuccess } from "./audio.js";
+import { renderHeader, renderTelemetry } from "./chrome.js";
 import { renderDmiPanel } from "./dmi-panel.js";
 import { initHexView, loadHexPage, renderHexView } from "./hex-view.js";
 import { mountStaticIcons } from "./icons.js";
 import { renderMePanel } from "./me-panel.js";
 import { initModals, openAboutModal, openChangelogModal, openInjectorModal, openMeCleanModal, showBsod } from "./modals.js";
-import { gateHardwareAction, isStandard3v3 } from "./preflight.js";
-import { appendLog, clearLogs, escHtml, fmtSize, getState, setState, showToast, subscribe } from "./store.js";
+import { gateHardwareAction } from "./preflight.js";
+import { appendLog, clearLogs, fmtSize, getState, setState, showToast, subscribe } from "./store.js";
 import { invokeCmd, listenEvent, openFileDialog, saveFileDialog } from "./tauri-api.js";
 
 const byId = (id) => document.getElementById(id);
@@ -26,7 +27,6 @@ const WP_OPS = [
   ["btn-wp-disable", "disable_wp", "Buka Write-Protect", "disable_wp"],
 ];
 
-let lastChipsKey = "";
 let dialogPending = false;
 
 async function runTask(label, fn) {
@@ -63,83 +63,26 @@ async function onBufferUpdated(summary) {
   await loadHexPage(0, showBsod);
 }
 
-function renderHeader(st) {
-  const usbBadge = byId("usb-badge");
-  const usbDot = byId("usb-dot");
-  if (usbBadge) {
-    usbBadge.className = `min-h-[44px] px-3 rounded-[10px] bg-surface text-xs font-medium flex items-center gap-2 ${st.usbConnected ? "text-ink" : "text-bad-ink"}`;
-    if (usbDot) usbDot.className = `w-2 h-2 rounded-full shrink-0 ${st.usbConnected ? "bg-good-ink" : "bg-bad-ink"}`;
-    byId("usb-label").textContent = st.usbConnected ? "CH341A Terhubung" : "CH341A Terputus";
-  }
-  const sel = byId("chip-select");
-  if (sel) {
-    const chipsKey = `${st.chips.join("\0")}\x01${st.selectedChip}`;
-    if (chipsKey !== lastChipsKey) {
-      lastChipsKey = chipsKey;
-      sel.innerHTML = st.chips.length === 0
-        ? `<option value="">Belum terdeteksi</option>`
-        : st.chips.map((c) => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
-      sel.value = st.selectedChip;
-    }
-    sel.disabled = st.busy || st.chips.length === 0;
-  }
-  const vBadge = byId("voltage-badge");
-  if (!vBadge) return;
-  const [cls, txt] = !st.chipInfo ? ["bg-elevated text-subtle", "N/A"]
-    : isStandard3v3(st.chipInfo) ? ["bg-elevated text-muted", `${st.chipInfo.voltage} · ${st.chipInfo.size_kb} KB`]
-    : ["bg-warn-bg text-warn-ink font-semibold", `PERHATIAN ${st.chipInfo.voltage}`];
-  vBadge.className = `min-h-[36px] px-2.5 rounded-[8px] font-mono text-xs tabular-nums flex items-center ${cls}`;
-  vBadge.textContent = txt;
-}
-
-function renderTelemetry(st) {
-  const s = st.summary;
-  byId("buf-source").textContent = s.loaded ? s.source_name : "Belum ada buffer";
-  byId("buf-size").textContent = s.loaded ? `${fmtSize(s.size_bytes)} (${s.used_pct}%)` : "0 B";
-  byId("buf-md5").textContent = s.loaded ? `MD5 ${s.md5}` : "MD5 -";
-  const badge = byId("buf-state-badge");
-  if (badge) {
-    const [cls, txt] = !s.loaded ? ["bg-elevated text-subtle font-medium", "Siaga"]
-      : s.dirty ? ["bg-warn-bg text-warn-ink font-semibold", "Dimodifikasi"]
-      : !s.saved_backup ? ["bg-warn-bg text-warn-ink font-semibold", "Belum Backup"]
-      : ["bg-good-bg text-good-ink font-medium", "Tersimpan"];
-    badge.className = `px-2.5 py-1 rounded-[8px] text-xs ${cls}`;
-    badge.textContent = txt;
-  }
-  const wpEl = byId("wp-summary");
-  if (wpEl) {
-    wpEl.classList.toggle("hidden", !st.wpStatus);
-    if (st.wpStatus) {
-      wpEl.className = `font-mono text-xs px-2.5 py-1 rounded-[8px] ${st.wpStatus.enabled ? "bg-warn-bg text-warn-ink font-semibold" : "bg-elevated text-muted"}`;
-      wpEl.textContent = `WP: ${st.wpStatus.mode}`;
-    }
-  }
-  byId("op-progress").value = st.progressPercent;
-  byId("op-stage").textContent = st.progressPercent > 0 ? `${st.progressStage} (${Math.round(st.progressPercent)}%)` : st.progressStage;
-  const diffBanner = byId("diff-banner");
-  const btnClear = byId("btn-clear-diff");
-  if (diffBanner && btnClear) {
-    diffBanner.classList.toggle("hidden", !st.compareResult);
-    btnClear.classList.toggle("hidden", !st.compareResult);
-    if (st.compareResult) {
-      diffBanner.className = `rounded-[8px] px-3 py-2 text-xs font-mono ${st.compareResult.identical ? "bg-good-bg text-good-ink" : "bg-warn-bg text-warn-ink"}`;
-      diffBanner.textContent = st.compareResult.message;
-    }
-  }
-}
-
 function renderAll(st) {
   renderHeader(st);
   renderTelemetry(st);
   document.querySelectorAll(".pass-btn").forEach((b) => {
     const on = Number(b.dataset.passes) === st.readPasses;
-    b.className = `pass-btn min-h-[36px] rounded-[6px] text-xs font-medium font-mono cursor-pointer transition-colors ${on ? "bg-hover text-ink" : "bg-transparent hover:bg-surface text-subtle"}`;
+    b.className = `pass-btn min-h-[28px] px-2 rounded-[6px] text-xs font-medium font-mono cursor-pointer transition-colors ${on ? "bg-elevated text-ink" : "bg-transparent hover:bg-surface text-subtle"}`;
   });
   byId("btn-read-label").textContent = st.readPasses === 1 ? "Read Chip (1x)" : `Safe Read (${st.readPasses}x MD5)`;
   document.querySelectorAll(".tab-btn").forEach((b) => {
     const on = b.dataset.tab === st.activeTab;
-    b.className = `tab-btn min-h-[38px] px-4 rounded-[6px] text-sm font-medium cursor-pointer transition-colors ${on ? "bg-elevated text-ink" : "bg-transparent hover:bg-surface text-subtle"}`;
+    b.dataset.active = on ? "true" : "false";
+    b.className = `tab-btn tab-indicator min-h-[44px] px-3.5 bg-transparent text-[13px] font-medium cursor-pointer transition-colors ${on ? "text-ink" : "text-subtle hover:text-ink"}`;
   });
+  const hint = byId("workspace-hint");
+  if (hint) {
+    hint.textContent = st.activeTab === "hex" ? "Ctrl+F Cari Hex"
+      : st.activeTab === "dmi" ? "Editor Offset Unik"
+      : st.activeTab === "me" ? "IFD / FREG2 Inspector"
+      : `${st.logs.length} baris`;
+  }
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `panel-${st.activeTab}`));
   BUSY_IDS.forEach((id) => { const el = byId(id); if (el) el.disabled = st.busy; });
   renderHexView(st);
@@ -178,6 +121,15 @@ function bindEvents() {
   onClick("btn-open-me", () => { if (!dialogPending) openMeCleanModal(); });
   onClick("btn-backup", () => runExclusive(doBackupNow));
   onClick("btn-log-clear", clearLogs);
+  onClick("buf-md5", async () => {
+    const md5 = getState().summary.md5;
+    if (!md5) return;
+    try { await navigator.clipboard.writeText(md5); showToast(`MD5 disalin (${md5.slice(0, 12)})`, "info"); } catch { showToast("Gagal menyalin MD5", "warn"); }
+  });
+  byId("hex-container")?.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-launch]");
+    if (btn) byId(btn.dataset.launch)?.click();
+  });
   byId("chip-select")?.addEventListener("change", async (e) => {
     if (!e.target.value) return;
     try {

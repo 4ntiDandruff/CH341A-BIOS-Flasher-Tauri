@@ -55,7 +55,7 @@ CH341A-programer/
 ├── frontend/
 │   ├── index.html
 │   ├── css/ (input.css, app.css)
-│   └── js/  (10 modul Vanilla ESM)
+│   └── js/  (11 modul Vanilla ESM)
 └── src-tauri/
     ├── Cargo.toml / Cargo.lock / tauri.conf.json
     ├── capabilities/default.json

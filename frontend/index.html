@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BIOS Flasher Professional v3.0 - Megapass Sidoarjo</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%2315171E%27/%3E%3Cpath fill=%27%23F5F5F7%27 d=%27M7 6h5.5a3.5 3.5 0 0 1 2 6.3A3.7 3.7 0 0 1 13 19H7V6Zm2.5 5H12a1.2 1.2 0 1 0 0-2.4H9.5V11Zm0 5.6H12.8a1.4 1.4 0 1 0 0-2.8H9.5v2.8Z%27/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./css/app.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%2314171F%27/%3E%3Cpath fill=%27%23F5F5F7%27 d=%27M7 6h5.5a3.5 3.5 0 0 1 2 6.3A3.7 3.7 0 0 1 13 19H7V6Zm2.5 5H12a1.2 1.2 0 1 0 0-2.4H9.5V11Zm0 5.6H12.8a1.4 1.4 0 1 0 0-2.8H9.5v2.8Z%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/app.css">
   <link rel="modulepreload" href="./js/app.js">
+  <link rel="modulepreload" href="./js/chrome.js">
   <link rel="modulepreload" href="./js/store.js">
   <link rel="modulepreload" href="./js/tauri-api.js">
   <link rel="modulepreload" href="./js/icons.js">
@@ -17,23 +18,22 @@
   <link rel="modulepreload" href="./js/preflight.js">
 </head>
 <body class="bg-canvas text-ink h-screen flex flex-col overflow-hidden select-none">
-  <header class="bg-bar px-4 py-2 flex items-center justify-between gap-4 shrink-0">
+  <header class="bg-bar px-4 py-1.5 flex items-center justify-between gap-4 shrink-0">
     <div class="flex items-center gap-2.5 min-w-0">
       <span id="brand-icon" class="text-ink shrink-0" aria-hidden="true"></span>
-      <h1 class="text-[15px] font-semibold text-ink tracking-tight truncate m-0">BIOS Flasher</h1>
-      <span class="text-xs font-mono text-subtle tabular-nums">3.0</span>
+      <h1 class="text-[14px] font-semibold text-ink tracking-[-0.02em] truncate m-0">BIOS Flasher</h1>
+      <span class="text-xs font-mono text-subtle tabular-nums">3.0.1</span>
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <div id="usb-badge" class="min-h-[44px] px-3 rounded-[10px] bg-surface text-muted text-xs font-medium flex items-center gap-2">
-        <span id="usb-dot" class="w-2 h-2 rounded-full bg-bad-ink shrink-0" aria-hidden="true"></span>
-        <span id="usb-icon" class="hidden" aria-hidden="true"></span>
-        <span id="usb-label">CH341A Terputus</span>
-      </div>
-
-      <div id="chip-bar" class="flex items-center gap-1 bg-surface rounded-[12px] p-1">
-        <select id="chip-select" aria-label="Pilih Chip SPI" class="min-h-[36px] max-w-[210px] px-2.5 rounded-[8px] bg-elevated hover:bg-hover text-ink font-mono text-xs cursor-pointer transition-colors">
-          <option value="">Belum terdeteksi</option>
+      <div id="chip-bar" class="flex items-center gap-1.5 bg-surface rounded-[12px] p-1">
+        <div id="usb-badge" class="min-h-[36px] px-2.5 rounded-[8px] bg-elevated text-bad-ink text-xs font-medium flex items-center gap-2">
+          <span id="usb-dot" class="w-2 h-2 rounded-full bg-bad-ink shrink-0" aria-hidden="true"></span>
+          <span id="usb-icon" class="hidden" aria-hidden="true"></span>
+          <span id="usb-label">Terputus</span>
+        </div>
+        <select id="chip-select" aria-label="Pilih Chip SPI" class="min-h-[36px] max-w-[205px] px-2.5 rounded-[8px] bg-elevated hover:bg-hover text-ink font-mono text-xs cursor-pointer transition-colors">
+          <option value="">Belum ada chip</option>
         </select>
         <span id="voltage-badge" class="min-h-[36px] px-2.5 rounded-[8px] bg-elevated text-subtle font-mono text-xs tabular-nums flex items-center">N/A</span>
       </div>
@@ -43,103 +43,132 @@
     </div>
   </header>
 
-  <div class="flex-1 flex gap-3 p-3 min-h-0">
-    <aside class="w-[252px] shrink-0 bg-bar rounded-[16px] p-2.5 flex flex-col gap-1 overflow-y-auto">
-      <p class="px-1.5 pt-0.5 pb-1 text-xs font-medium uppercase tracking-widest text-subtle m-0">Chip SPI</p>
-      <button id="btn-detect" type="button" class="w-full min-h-[44px] px-3.5 rounded-[10px] bg-ink hover:bg-white text-canvas font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-        <span data-icon="chip" aria-hidden="true"></span><span>Detect Chip</span>
-      </button>
-
-      <div class="grid grid-cols-3 gap-1 bg-canvas rounded-[10px] p-1 mt-1" role="group" aria-label="Safe Read Passes">
-        <button type="button" data-passes="1" class="pass-btn min-h-[36px] rounded-[6px] bg-hover text-ink text-xs font-medium font-mono cursor-pointer transition-colors">1x</button>
-        <button type="button" data-passes="2" class="pass-btn min-h-[36px] rounded-[6px] bg-transparent hover:bg-surface text-subtle text-xs font-medium font-mono cursor-pointer transition-colors">2x</button>
-        <button type="button" data-passes="3" class="pass-btn min-h-[36px] rounded-[6px] bg-transparent hover:bg-surface text-subtle text-xs font-medium font-mono cursor-pointer transition-colors">3x</button>
-      </div>
-      <button id="btn-read" type="button" class="w-full min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-        <span data-icon="read" class="text-muted" aria-hidden="true"></span><span id="btn-read-label">Read Chip (1x)</span>
-      </button>
-
-      <div class="grid grid-cols-2 gap-1.5 mt-0.5">
-        <button id="btn-write" type="button" class="min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-          <span data-icon="write" class="text-muted" aria-hidden="true"></span><span>Write</span>
-        </button>
-        <button id="btn-verify" type="button" class="min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-          <span data-icon="verify" class="text-muted" aria-hidden="true"></span><span>Verify</span>
-        </button>
-        <button id="btn-blank" type="button" class="min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-          <span data-icon="blank" class="text-muted" aria-hidden="true"></span><span>Blank</span>
-        </button>
-        <button id="btn-erase" type="button" class="min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-bad-bg text-bad-ink text-sm font-medium flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-          <span data-icon="erase" aria-hidden="true"></span><span>Erase</span>
+  <div class="flex-1 flex gap-[2px] min-h-0 bg-canvas">
+    <aside class="w-[264px] shrink-0 bg-bar px-3 py-3 flex flex-col gap-1.5 overflow-y-auto">
+      <div class="bg-surface rounded-[14px] p-3 flex flex-col gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="device-chip-art" aria-hidden="true"></span>
+          <div class="min-w-0 flex-1">
+            <p id="rail-chip-name" class="text-[13px] font-semibold text-ink tracking-[-0.01em] truncate m-0">CH341A SPI</p>
+            <p id="rail-chip-meta" class="text-xs font-mono text-subtle truncate mt-0.5 mb-0 tabular-nums">Klik Detect Chip</p>
+          </div>
+        </div>
+        <button id="btn-detect" type="button" class="w-full min-h-[44px] px-3.5 rounded-[10px] bg-ink hover:bg-white text-canvas font-semibold text-[13px] flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
+          <span data-icon="chip" aria-hidden="true"></span><span>Detect Chip</span>
         </button>
       </div>
 
-      <button id="btn-instant" type="button" class="w-full min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-        <span data-icon="bolt" class="text-warn-ink" aria-hidden="true"></span><span>Instant Mode</span>
-      </button>
+      <div class="pt-2">
+        <div class="flex items-center justify-between px-2 pb-1">
+          <p class="text-xs font-medium uppercase tracking-widest text-subtle m-0">Operasi SPI</p>
+          <div class="inline-flex bg-canvas rounded-[8px] p-0.5 gap-0.5" role="group" aria-label="Safe Read Passes">
+            <button type="button" data-passes="1" class="pass-btn min-h-[28px] px-2 rounded-[6px] bg-elevated text-ink text-xs font-medium font-mono cursor-pointer transition-colors">1x</button>
+            <button type="button" data-passes="2" class="pass-btn min-h-[28px] px-2 rounded-[6px] bg-transparent hover:bg-surface text-subtle text-xs font-medium font-mono cursor-pointer transition-colors">2x</button>
+            <button type="button" data-passes="3" class="pass-btn min-h-[28px] px-2 rounded-[6px] bg-transparent hover:bg-surface text-subtle text-xs font-medium font-mono cursor-pointer transition-colors">3x</button>
+          </div>
+        </div>
 
-      <p class="px-1.5 pt-2 pb-0.5 text-xs font-medium uppercase tracking-widest text-subtle m-0">Berkas &amp; Proteksi</p>
-      <div class="grid grid-cols-2 gap-1.5">
-        <button id="btn-wp-check" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-elevated hover:bg-hover text-ink text-xs font-medium flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-          <span data-icon="lock" class="text-muted" aria-hidden="true"></span><span>Cek WP</span>
+        <button id="btn-read" type="button" class="w-full min-h-[44px] px-2.5 rounded-[10px] bg-surface hover:bg-elevated text-ink text-[13px] font-medium flex items-center gap-2.5 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
+          <span data-icon="read" class="text-accent" aria-hidden="true"></span><span id="btn-read-label">Read Chip (1x)</span>
         </button>
-        <button id="btn-wp-disable" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-elevated hover:bg-warn-bg text-warn-ink text-xs font-medium flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-          <span data-icon="unlock" aria-hidden="true"></span><span>Buka WP</span>
+
+        <div class="grid grid-cols-2 gap-1 mt-1">
+          <button id="btn-write" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-surface text-muted hover:text-ink text-[13px] font-medium flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,color,transform] duration-150">
+            <span data-icon="write" aria-hidden="true"></span><span>Write</span>
+          </button>
+          <button id="btn-verify" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-surface text-muted hover:text-ink text-[13px] font-medium flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,color,transform] duration-150">
+            <span data-icon="verify" aria-hidden="true"></span><span>Verify</span>
+          </button>
+          <button id="btn-blank" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-surface text-muted hover:text-ink text-[13px] font-medium flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,color,transform] duration-150">
+            <span data-icon="blank" aria-hidden="true"></span><span>Blank</span>
+          </button>
+          <button id="btn-erase" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-bad-bg text-bad-ink text-[13px] font-medium flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
+            <span data-icon="erase" aria-hidden="true"></span><span>Erase</span>
+          </button>
+        </div>
+
+        <button id="btn-instant" type="button" class="w-full min-h-[44px] px-2.5 mt-1 rounded-[10px] bg-surface hover:bg-elevated text-ink text-[13px] font-medium flex items-center justify-between cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
+          <span class="flex items-center gap-2.5"><span data-icon="bolt" class="text-warn-ink" aria-hidden="true"></span><span>Instant Mode</span></span>
+          <span class="text-xs font-mono text-subtle">E·W·V</span>
         </button>
       </div>
 
-      <button id="btn-load" type="button" class="w-full min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-        <span data-icon="folder" class="text-muted" aria-hidden="true"></span><span>Load File</span>
-      </button>
-      <button id="btn-backup" type="button" class="w-full min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-good-bg text-ink hover:text-good-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer active:scale-[0.98] transition-[background-color,color,transform] duration-150">
-        <span data-icon="save" class="text-good-ink" aria-hidden="true"></span><span>Backup BIOS</span>
-      </button>
-      <div class="flex gap-1.5">
-        <button id="btn-compare" type="button" class="flex-1 min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-          <span data-icon="diff" class="text-muted" aria-hidden="true"></span><span>Compare</span>
+      <div class="pt-2">
+        <p class="px-2 pb-1 text-xs font-medium uppercase tracking-widest text-subtle m-0">Berkas &amp; Proteksi</p>
+        <div class="grid grid-cols-2 gap-1">
+          <button id="btn-wp-check" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-surface text-muted hover:text-ink text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+            <span data-icon="lock" aria-hidden="true"></span><span>Cek WP</span>
+          </button>
+          <button id="btn-wp-disable" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-warn-bg text-warn-ink text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+            <span data-icon="unlock" aria-hidden="true"></span><span>Buka WP</span>
+          </button>
+        </div>
+        <button id="btn-load" type="button" class="w-full min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-surface text-muted hover:text-ink text-[13px] font-medium flex items-center gap-2.5 cursor-pointer transition-colors">
+          <span data-icon="folder" aria-hidden="true"></span><span>Load File (.bin)</span>
         </button>
-        <button id="btn-clear-diff" type="button" class="hidden min-h-[44px] px-3 rounded-[10px] bg-bad-bg hover:bg-danger text-bad-ink hover:text-ink text-xs font-medium cursor-pointer transition-colors">Reset</button>
+        <button id="btn-backup" type="button" class="w-full min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-good-bg text-ink hover:text-good-ink text-[13px] font-medium flex items-center gap-2.5 cursor-pointer transition-colors">
+          <span data-icon="save" class="text-good-ink" aria-hidden="true"></span><span>Backup BIOS</span>
+        </button>
+        <div class="flex gap-1">
+          <button id="btn-compare" type="button" class="flex-1 min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-surface text-muted hover:text-ink text-[13px] font-medium flex items-center gap-2.5 cursor-pointer transition-colors">
+            <span data-icon="diff" aria-hidden="true"></span><span>Compare / Diff</span>
+          </button>
+          <button id="btn-clear-diff" type="button" class="hidden min-h-[44px] px-3 rounded-[10px] bg-bad-bg hover:bg-danger text-bad-ink hover:text-ink text-xs font-medium cursor-pointer transition-colors">Reset</button>
+        </div>
       </div>
 
-      <p class="px-1.5 pt-2 pb-0.5 text-xs font-medium uppercase tracking-widest text-subtle m-0">Alat Firmware</p>
-      <button id="btn-open-injector" type="button" class="w-full min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-        <span data-icon="wrench" class="text-muted" aria-hidden="true"></span><span>DMI Injector</span>
-      </button>
-      <button id="btn-open-me" type="button" class="w-full min-h-[44px] px-3 rounded-[10px] bg-elevated hover:bg-hover text-ink text-sm font-medium flex items-center gap-2.5 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
-        <span data-icon="cpu" class="text-muted" aria-hidden="true"></span><span>Intel ME Clean</span>
-      </button>
+      <div class="pt-2">
+        <p class="px-2 pb-1 text-xs font-medium uppercase tracking-widest text-subtle m-0">Alat Firmware</p>
+        <div class="grid grid-cols-2 gap-1">
+          <button id="btn-open-injector" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-surface text-muted hover:text-ink text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+            <span data-icon="wrench" aria-hidden="true"></span><span>Injector</span>
+          </button>
+          <button id="btn-open-me" type="button" class="min-h-[44px] px-2.5 rounded-[10px] bg-transparent hover:bg-surface text-muted hover:text-ink text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+            <span data-icon="cpu" aria-hidden="true"></span><span>Clean ME</span>
+          </button>
+        </div>
+      </div>
     </aside>
 
-    <main class="flex-1 min-w-0 flex flex-col gap-3 min-h-0">
-      <section class="bg-surface rounded-[16px] px-4 py-3 flex flex-col gap-2.5 shrink-0">
+    <main class="flex-1 min-w-0 bg-canvas p-4 flex flex-col gap-3 min-h-0">
+      <section class="bg-surface rounded-[14px] px-4 py-3 flex flex-col gap-2.5 shrink-0">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
-            <span id="buf-source" class="text-sm font-semibold text-ink tracking-tight truncate">Belum ada buffer</span>
+            <span id="buf-source" class="text-[15px] font-semibold text-ink tracking-[-0.02em] truncate">Belum ada buffer</span>
             <span id="buf-size" class="text-xs font-mono text-muted tabular-nums">0 B</span>
-            <span id="buf-md5" class="text-xs font-mono text-subtle tabular-nums">MD5 -</span>
+            <button id="buf-md5" type="button" title="Klik untuk menyalin MD5" class="text-xs font-mono text-subtle hover:text-ink bg-transparent px-1.5 py-0.5 rounded-[6px] hover:bg-elevated tabular-nums cursor-pointer transition-colors">MD5 -</button>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span id="wp-summary" class="hidden font-mono text-xs px-2.5 py-1 rounded-[8px] bg-elevated text-muted"></span>
             <span id="buf-state-badge" class="px-2.5 py-1 rounded-[8px] bg-elevated text-subtle text-xs font-medium">Siaga</span>
           </div>
         </div>
-        <div class="flex items-center gap-3">
+
+        <div id="fw-map-wrap" class="hidden flex items-center gap-3">
+          <div id="fw-map-bar" class="flex-1 h-[6px] rounded-full bg-canvas overflow-hidden flex gap-[2px]"></div>
+          <span id="fw-map-legend" class="text-xs font-mono text-subtle tabular-nums shrink-0"></span>
+        </div>
+
+        <div id="op-progress-wrap" class="flex items-center gap-3">
           <progress id="op-progress" max="100" value="0" class="flex-1"></progress>
-          <span id="op-stage" class="text-xs font-mono text-subtle tabular-nums shrink-0 min-w-[152px] text-right">Siap (0%)</span>
+          <span id="op-stage" class="text-xs font-mono text-subtle tabular-nums shrink-0 min-w-[144px] text-right">Siap</span>
         </div>
         <div id="diff-banner" class="hidden rounded-[8px] bg-elevated px-3 py-2 text-xs font-mono text-ink"></div>
       </section>
 
-      <div class="flex-1 min-h-0 bg-surface rounded-[16px] p-3 flex flex-col gap-3 overflow-hidden">
-        <nav class="bg-canvas rounded-[10px] p-1 inline-flex gap-1 shrink-0 self-start" aria-label="Panel Kerja">
-          <button type="button" data-tab="hex" class="tab-btn min-h-[38px] px-4 rounded-[6px] bg-elevated text-ink text-sm font-medium cursor-pointer transition-colors">Hex Viewer</button>
-          <button type="button" data-tab="dmi" class="tab-btn min-h-[38px] px-4 rounded-[6px] bg-transparent hover:bg-surface text-subtle text-sm font-medium cursor-pointer transition-colors">Smart DMI</button>
-          <button type="button" data-tab="me" class="tab-btn min-h-[38px] px-4 rounded-[6px] bg-transparent hover:bg-surface text-subtle text-sm font-medium cursor-pointer transition-colors">Intel ME</button>
-          <button type="button" data-tab="log" class="tab-btn min-h-[38px] px-4 rounded-[6px] bg-transparent hover:bg-surface text-subtle text-sm font-medium cursor-pointer transition-colors">Log Operasi</button>
-        </nav>
+      <div class="flex-1 min-h-0 bg-surface rounded-[14px] flex flex-col overflow-hidden">
+        <div class="bg-bar px-3 flex items-center justify-between gap-3 shrink-0">
+          <nav class="flex items-center gap-1" aria-label="Panel Kerja">
+            <button type="button" data-tab="hex" data-active="true" class="tab-btn tab-indicator min-h-[44px] px-3.5 bg-transparent text-ink text-[13px] font-medium cursor-pointer transition-colors">Hex Viewer</button>
+            <button type="button" data-tab="dmi" data-active="false" class="tab-btn tab-indicator min-h-[44px] px-3.5 bg-transparent text-subtle hover:text-ink text-[13px] font-medium cursor-pointer transition-colors">Smart DMI</button>
+            <button type="button" data-tab="me" data-active="false" class="tab-btn tab-indicator min-h-[44px] px-3.5 bg-transparent text-subtle hover:text-ink text-[13px] font-medium cursor-pointer transition-colors">Intel ME</button>
+            <button type="button" data-tab="log" data-active="false" class="tab-btn tab-indicator min-h-[44px] px-3.5 bg-transparent text-subtle hover:text-ink text-[13px] font-medium cursor-pointer transition-colors">Log Operasi</button>
+          </nav>
+          <span id="workspace-hint" class="text-xs font-mono text-dim tabular-nums hidden sm:inline">Ctrl+F Cari Hex</span>
+        </div>
 
-        <section id="panel-hex" class="tab-panel flex-1 min-h-0 flex flex-col gap-2.5">
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <section id="panel-hex" class="tab-panel flex-1 min-h-0 p-3.5 flex flex-col gap-2.5">
+          <div id="hex-toolbar" class="flex flex-wrap items-center gap-2 shrink-0">
             <input id="hex-search-input" type="search" placeholder="Cari Hex (5A A5 F0 0F) atau ASCII (MSDM) - Ctrl+F" class="flex-1 min-w-[220px] min-h-[44px] px-3.5 rounded-[10px] bg-elevated text-ink placeholder:text-subtle font-mono text-xs focus:bg-hover transition-colors">
             <button id="btn-hex-search" type="button" class="min-h-[44px] px-3.5 rounded-[10px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Cari</button>
             <button id="btn-hex-next" type="button" class="min-h-[44px] px-3.5 rounded-[10px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">Berikutnya</button>
@@ -147,7 +176,7 @@
             <button id="btn-jump-diff" type="button" class="hidden min-h-[44px] px-3.5 rounded-[10px] bg-warn-bg hover:bg-warn text-warn-ink hover:text-canvas text-xs font-medium cursor-pointer transition-colors">Diff Pertama</button>
           </div>
           <div id="hex-container" class="flex-1 min-h-0 overflow-auto rounded-[10px] bg-canvas p-3.5 font-mono text-[13px] leading-[1.65] select-text tabular-nums"></div>
-          <div class="flex items-center justify-between gap-2 shrink-0 text-xs">
+          <div id="hex-footer" class="flex items-center justify-between gap-2 shrink-0 text-xs">
             <span id="hex-range-info" class="font-mono text-subtle tabular-nums">Offset: -</span>
             <div class="flex items-center gap-1.5">
               <button id="btn-hex-prev" type="button" class="min-h-[44px] px-3.5 rounded-[10px] bg-elevated hover:bg-hover text-ink font-medium cursor-pointer transition-colors">Sebelum</button>
@@ -156,12 +185,12 @@
           </div>
         </section>
 
-        <section id="panel-dmi" class="tab-panel hidden flex-1 min-h-0 overflow-y-auto pr-1"></section>
-        <section id="panel-me" class="tab-panel hidden flex-1 min-h-0 overflow-y-auto pr-1"></section>
+        <section id="panel-dmi" class="tab-panel hidden flex-1 min-h-0 p-4 overflow-y-auto"></section>
+        <section id="panel-me" class="tab-panel hidden flex-1 min-h-0 p-4 overflow-y-auto"></section>
 
-        <section id="panel-log" class="tab-panel hidden flex-1 min-h-0 flex flex-col gap-2.5">
+        <section id="panel-log" class="tab-panel hidden flex-1 min-h-0 p-3.5 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2 shrink-0">
-            <span class="text-xs font-medium uppercase tracking-widest text-subtle">Log flashrom &amp; Sistem</span>
+            <span class="text-xs font-medium uppercase tracking-widest text-subtle">Log Real-Time flashrom &amp; Sistem</span>
             <div class="flex gap-1.5">
               <button id="btn-log-save" type="button" class="min-h-[44px] px-3.5 rounded-[10px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Simpan .log</button>
               <button id="btn-log-clear" type="button" class="min-h-[44px] px-3.5 rounded-[10px] bg-elevated hover:bg-hover text-muted hover:text-ink text-xs font-medium cursor-pointer transition-colors">Bersihkan</button>
@@ -243,13 +272,10 @@
     <div class="bg-surface rounded-[16px] p-4 flex flex-col gap-3">
       <h1 id="dlg-cl-title" class="text-base font-semibold text-ink tracking-tight m-0">Catatan Rilis v3.0.1</h1>
       <ul class="text-xs text-muted flex flex-col gap-1.5 pl-4 m-0 list-disc leading-relaxed">
-        <li>UI Obsidian Matte pro monokrom (1 Primary CTA, kolom Hex + ASCII lurus piksel-per-piksel, nol scroll di 1280x800).</li>
+        <li>Workbench modern ala Linear/Saleae: Device Card SOIC-8, ghost-row rail, visual firmware map, &amp; launchpad interaktif.</li>
         <li>Startup ~38% lebih cepat (WebKit2GTK X11 fast-path, nol flash putih, biner stripped LTO 6,6 MB / .deb 2,5 MB).</li>
-        <li>Arsitektur clean-room tanpa Node.js/React/Vite (paket .deb 3,8 MB).</li>
-        <li>Buffer 64 MiB di Rust AppState + virtual Hex Viewer 4 KB + Search/Next Ctrl+F.</li>
-        <li>Database 374 IC SPI sinkron flashrom v1.6.0, koreksi W25Q128JV-IM (3.3V), heuristik 1.8V.</li>
-        <li>Safe Read multi-pass (1x/2x/3x MD5) dan kontrol Write-Protect Status/Disable.</li>
-        <li>Intel ME IFD/FREG2 dinamis, Soft Disable (-S), Extract &amp; Replace Donor ME Region.</li>
+        <li>Database 374 IC SPI sinkron flashrom v1.6.0, koreksi W25Q128JV-IM (3.3V), heuristik 1.8V deterministik.</li>
+        <li>Safe Read multi-pass (1x/2x/3x MD5), kontrol Write-Protect, Intel ME IFD/FREG2 + Replace Donor ME.</li>
       </ul>
       <div class="flex justify-end"><form method="dialog"><button value="close" autofocus class="min-h-[44px] px-4 rounded-[8px] bg-elevated hover:bg-hover text-ink text-xs font-medium cursor-pointer transition-colors">Tutup</button></form></div>
     </div>

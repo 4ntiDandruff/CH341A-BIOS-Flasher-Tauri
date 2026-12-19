@@ -1,3 +1,4 @@
+import { soicChipSvg, svgIcon } from "./icons.js";
 import { escHtml, fmtHex, getState, setState, showToast } from "./store.js";
 import { invokeCmd, normalizeError } from "./tauri-api.js";
 
@@ -21,6 +22,8 @@ export async function loadHexPage(offset = 0, onError = null) {
 
 export function renderHexView(state) {
   const container = document.getElementById("hex-container");
+  const toolbar = document.getElementById("hex-toolbar");
+  const footer = document.getElementById("hex-footer");
   const rangeInfo = document.getElementById("hex-range-info");
   const btnPrev = document.getElementById("btn-hex-prev");
   const btnNext = document.getElementById("btn-hex-next-page");
@@ -31,11 +34,15 @@ export function renderHexView(state) {
     const hasDiff = Boolean(state.compareResult && state.compareResult.first_offset !== null);
     btnJumpDiff.classList.toggle("hidden", !hasDiff);
   }
+  if (toolbar) toolbar.classList.toggle("hidden", !state.summary.loaded);
+  if (footer) footer.classList.toggle("hidden", !state.summary.loaded);
 
   const page = state.hexPage;
   const renderKey = JSON.stringify([
     state.summary.loaded,
     state.summary.md5,
+    state.usbConnected,
+    state.selectedChip,
     page?.offset ?? null,
     page?.rows?.length ?? 0,
     state.compareResult?.diff_count ?? -1,
@@ -46,9 +53,25 @@ export function renderHexView(state) {
   lastHexRenderKey = renderKey;
 
   if (!state.summary.loaded || !page) {
-    container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center px-6 py-12 font-sans">
-      <p class="text-sm font-medium text-muted m-0">Belum ada buffer BIOS</p>
-      <p class="text-xs text-subtle mt-1 mb-0">Jalankan Detect Chip + Read atau muat file .bin untuk inspeksi biner.</p>
+    const pinColor = state.selectedChip ? "#4ADE80" : state.usbConnected ? "#38BDF8" : "#F87171";
+    container.innerHTML = `<div class="h-full flex flex-col items-center justify-center px-6 py-8 font-sans">
+      ${soicChipSvg("w-16 h-16", pinColor)}
+      <h2 class="text-base font-semibold text-ink tracking-[-0.02em] mt-4 mb-1">Siap Memprogram SPI</h2>
+      <p class="text-xs text-subtle m-0 mb-6 text-center max-w-[44ch]">Pilih langkah awal di bawah untuk membaca chip fisik atau memeriksa berkas firmware biner.</p>
+      <div class="grid grid-cols-3 gap-2.5 w-full max-w-[540px]">
+        <button type="button" data-launch="btn-detect" class="min-h-[84px] p-3.5 rounded-[12px] bg-surface hover:bg-elevated text-left flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
+          <span class="text-accent">${svgIcon("chip", "w-5 h-5")}</span>
+          <span><strong class="block text-[13px] font-medium text-ink">1. Detect Chip</strong><span class="text-xs text-subtle">${state.selectedChip ? escHtml(state.selectedChip) : "Identifikasi IC"}</span></span>
+        </button>
+        <button type="button" data-launch="btn-read" class="min-h-[84px] p-3.5 rounded-[12px] bg-surface hover:bg-elevated text-left flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
+          <span class="text-ink">${svgIcon("read", "w-5 h-5")}</span>
+          <span><strong class="block text-[13px] font-medium text-ink">2. Safe Read</strong><span class="text-xs text-subtle">Dump &amp; cek MD5</span></span>
+        </button>
+        <button type="button" data-launch="btn-load" class="min-h-[84px] p-3.5 rounded-[12px] bg-surface hover:bg-elevated text-left flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150">
+          <span class="text-muted">${svgIcon("folder", "w-5 h-5")}</span>
+          <span><strong class="block text-[13px] font-medium text-ink">3. Load File</strong><span class="text-xs text-subtle">Buka .bin / .rom</span></span>
+        </button>
+      </div>
     </div>`;
     if (rangeInfo) rangeInfo.textContent = "Offset: -";
     if (btnPrev) btnPrev.disabled = true;
