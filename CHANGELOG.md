@@ -1,6 +1,22 @@
-# 📜 Changelog — BIOS Flasher Professional
+# Changelog - BIOS Flasher Professional
 
 Semua catatan perubahan penting pada proyek **BIOS Flasher** milik Megapass Sidoarjo akan dicatat di file ini secara berkala.
+
+## [Unreleased]
+
+### Added
+- Dokumentasi kerja pasca-stabilisasi: `docs/BRIEF.md`, `docs/RUNBOOK.md`, dan 5 ADR bernomor (`docs/adr/0001..0005`).
+- 4 tes regresi Rust baru (validasi `flashrom v1.6.0` `--wp-status`, proteksi `FREG2 base=0`, pemindaian multi-kemunculan `MSDM`, serta penolakan direktori/file spesial).
+
+### Changed
+- Deduplikasi helper frontend (`escHtml`, `fmtHex` ke `store.js`), pengetatan visibilitas internal modul Rust, import eksplisit di `lib.rs`, dan `rustfmt` pada modul aman.
+- Gate `./scripts/check.sh` kini memeriksa batas baris `docs/BRIEF.md` (`<=150` baris) menggantikan `blueprint.md`.
+
+### Fixed
+- 10 perbaikan bug fungsional hasil deep audit backend dan frontend (lookup chip 1.8V deterministik, parsing `length=` pada `flashrom v1.6.0`, proteksi batas `FREG2 >= 0x1000`, pemindaian multi-signature DMI/MSDM, penguncian `HardwareLock` pada `clean_me_region`, memoized render anti-clobber input DMI, guard klik ganda dialog file, dan perataan hex parsial).
+
+### Removed
+- Pensiunkan berkas transisi pra-build `blueprint.md` (digantikan `docs/BRIEF.md`, `docs/adr/`, dan `docs/RUNBOOK.md`).
 
 ## [3.0.0] - 2026-12-19
 

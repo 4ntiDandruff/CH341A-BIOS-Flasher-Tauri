@@ -43,9 +43,11 @@ Versi 3.0 dibangun ulang dari nol tanpa Node.js atau `node_modules` untuk memang
 
 ```text
 CH341A-programer/
-├── blueprint.md
 ├── LICENSE / README.md / CHANGELOG.md
 ├── docs/
+│   ├── BRIEF.md
+│   ├── RUNBOOK.md
+│   ├── adr/ (0001..0005)
 │   ├── SOP-MEJA-BIOS-FLASHER.md
 │   └── SOP-MEJA-BIOS-FLASHER.html
 ├── scripts/
@@ -82,7 +84,11 @@ export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 cargo tauri build
 ```
 
-Lihat panduan operasional meja servis pada [SOP Meja BIOS Flasher](docs/SOP-MEJA-BIOS-FLASHER.md).
+Dokumentasi kerja & operasional:
+- Ringkasan proyek: [docs/BRIEF.md](docs/BRIEF.md)
+- Runbook operasional & insiden: [docs/RUNBOOK.md](docs/RUNBOOK.md)
+- Keputusan arsitektur (ADR): [docs/adr/](docs/adr/)
+- Panduan cetak meja servis: [SOP Meja BIOS Flasher](docs/SOP-MEJA-BIOS-FLASHER.md)
 
 ## Lisensi & Atribusi
 

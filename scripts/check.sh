@@ -21,9 +21,9 @@ python3 -m json.tool src-tauri/capabilities/default.json >/dev/null
 python3 -m py_compile src-tauri/resources/me_cleaner.py
 rm -rf src-tauri/resources/__pycache__
 
-echo "[*] 4/7 Cek batas ukuran baris (<300 baris sumber, <=350 blueprint)"
+echo "[*] 4/7 Cek batas ukuran baris (<300 baris sumber, <=150 BRIEF)"
 python3 - <<'PY'
-import glob, sys
+import glob, os, sys
 
 patterns = [
     "src-tauri/src/*.rs",
@@ -42,15 +42,17 @@ for pat in patterns:
             print(f"[!] GAGAL batas baris (<300): {path} = {lines} baris", file=sys.stderr)
             failed = True
 
-with open("blueprint.md", "r", encoding="utf-8") as f:
-    bp_lines = sum(1 for _ in f)
-if bp_lines > 350:
-    print(f"[!] GAGAL batas baris (<=350): blueprint.md = {bp_lines} baris", file=sys.stderr)
-    failed = True
+brief_lines = 0
+if os.path.exists("docs/BRIEF.md"):
+    with open("docs/BRIEF.md", "r", encoding="utf-8") as f:
+        brief_lines = sum(1 for _ in f)
+    if brief_lines > 150:
+        print(f"[!] GAGAL batas baris (<=150): docs/BRIEF.md = {brief_lines} baris", file=sys.stderr)
+        failed = True
 
 if failed:
     sys.exit(1)
-print(f"[+] Batas baris lolos (blueprint.md: {bp_lines} baris)")
+print(f"[+] Batas baris lolos (docs/BRIEF.md: {brief_lines} baris)")
 PY
 
 echo "[*] 5/7 Cek pola UI terlarang di frontend/"
