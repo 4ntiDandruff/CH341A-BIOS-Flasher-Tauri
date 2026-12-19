@@ -1,6 +1,6 @@
 [package]
 name = "bios-flasher"
-version = "3.0.0"
+version = "3.0.1"
 description = "BIOS Flasher Professional v3.0 - CH341A SPI EEPROM Programmer"
 authors = ["Hizam Nahari <Megapass Intra Solusindo>"]
 edition = "2021"

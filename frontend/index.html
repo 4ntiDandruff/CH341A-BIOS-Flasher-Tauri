@@ -241,8 +241,10 @@
 
   <dialog id="dlg-changelog" aria-labelledby="dlg-cl-title" closedby="any">
     <div class="bg-surface rounded-[16px] p-4 flex flex-col gap-3">
-      <h1 id="dlg-cl-title" class="text-base font-semibold text-ink tracking-tight m-0">Catatan Rilis v3.0.0</h1>
+      <h1 id="dlg-cl-title" class="text-base font-semibold text-ink tracking-tight m-0">Catatan Rilis v3.0.1</h1>
       <ul class="text-xs text-muted flex flex-col gap-1.5 pl-4 m-0 list-disc leading-relaxed">
+        <li>UI Obsidian Matte pro monokrom (1 Primary CTA, kolom Hex + ASCII lurus piksel-per-piksel, nol scroll di 1280x800).</li>
+        <li>Startup ~38% lebih cepat (WebKit2GTK X11 fast-path, nol flash putih, biner stripped LTO 6,6 MB / .deb 2,5 MB).</li>
         <li>Arsitektur clean-room tanpa Node.js/React/Vite (paket .deb 3,8 MB).</li>
         <li>Buffer 64 MiB di Rust AppState + virtual Hex Viewer 4 KB + Search/Next Ctrl+F.</li>
         <li>Database 374 IC SPI sinkron flashrom v1.6.0, koreksi W25Q128JV-IM (3.3V), heuristik 1.8V.</li>

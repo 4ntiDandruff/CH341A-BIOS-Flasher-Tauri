@@ -9,7 +9,7 @@
 
 ## 1. Proses Aktif, Instalasi & Konfigurasi Runtime
 - **Jenis aplikasi**: Aplikasi desktop native Linux (on-demand, bukan daemon 24/7, tanpa server HTTP, tanpa database SQL).
-- **Biner terpasang**: `/usr/bin/bios-flasher` (`14,8 MB`, paket dpkg `bios-flasher-professional` versi `3.0.0`).
+- **Biner terpasang**: `/usr/bin/bios-flasher` (`6,6 MB` stripped, paket dpkg `bios-flasher-professional` versi `3.0.1`).
 - **Desktop entry resmi**: `/usr/share/applications/BIOS Flasher Professional.desktop`.
 - **Data runtime WebKit2GTK**: `$HOME/.local/share/com.megapass.bios-flasher` (identifier `com.megapass.bios-flasher`).
 - **Direktori kerja repo**: jalankan seluruh perintah build dan verifikasi dari root repositori ini (`./`).
@@ -26,15 +26,15 @@
 bios-flasher
 ```
 
-### Deploy Cepat dari GitHub Release `v3.0.0` (Tanpa Kompilasi)
+### Deploy Cepat dari GitHub Release `v3.0.1` (Tanpa Kompilasi)
 ```bash
-gh release download v3.0.0 \
+gh release download v3.0.1 \
   -R 4ntiDandruff/CH341A-BIOS-Flasher-Tauri \
-  -p "BIOS-Flasher-Professional_3.0.0_amd64.deb" \
+  -p "BIOS-Flasher-Professional_3.0.1_amd64.deb" \
   -p "SHA256SUMS.txt" \
   -D /tmp/ch341a-install
 (cd /tmp/ch341a-install && sha256sum -c SHA256SUMS.txt --ignore-missing)
-sudo dpkg -i /tmp/ch341a-install/BIOS-Flasher-Professional_3.0.0_amd64.deb
+sudo dpkg -i /tmp/ch341a-install/BIOS-Flasher-Professional_3.0.1_amd64.deb
 rm -rf /tmp/ch341a-install
 ```
 
@@ -43,12 +43,12 @@ rm -rf /tmp/ch341a-install
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 ./scripts/check.sh
 cargo tauri build
-sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.0_amd64.deb"
+sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.1_amd64.deb"
 ```
 Jika hanya membangun ulang `.deb` Debian/Ubuntu:
 ```bash
 cargo tauri build --bundles deb
-sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.0_amd64.deb"
+sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.1_amd64.deb"
 ```
 Untuk membebaskan cache build Cargo (`~5,6 GB`) pasca-install tanpa memengaruhi `/usr/bin/bios-flasher`:
 ```bash
@@ -56,14 +56,14 @@ cargo clean --manifest-path src-tauri/Cargo.toml
 ```
 
 ### Rollback Cepat
-- **Opsi A - Reinstall instan paket rilis stabil `v3.0.0` dari GitHub Release**: jalankan blok *Deploy Cepat dari GitHub Release `v3.0.0`* di atas (selesai dalam hitungan detik tanpa kompilasi).
+- **Opsi A - Reinstall instan paket rilis stabil `v3.0.1` dari GitHub Release**: jalankan blok *Deploy Cepat dari GitHub Release `v3.0.1`* di atas (selesai dalam hitungan detik tanpa kompilasi).
 - **Opsi B - Revert commit terbaru yang bermasalah pada `main`** (tanpa merusak riwayat git):
   ```bash
   git log -n 5 --oneline
   git revert --no-edit HEAD
   export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
   ./scripts/check.sh && cargo tauri build --bundles deb
-  sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.0_amd64.deb"
+  sudo dpkg -i "src-tauri/target/release/bundle/deb/BIOS Flasher Professional_3.0.1_amd64.deb"
   ```
 - **Opsi C - Checkout darurat tag arsip `v2.2.7-legacy`** (di worktree sementara `/tmp/` agar `main` tetap aman; versi lama membutuhkan Node.js/npm):
   ```bash
@@ -153,5 +153,5 @@ Aplikasi ini bersifat stateless (tanpa database lokal). Aset data paling kritis 
 - **Batas Ukuran File**: file BIOS dibatasi keras `<= 64 MiB` dan ekspor log `<= 4 MiB` untuk menjaga pemakaian RAM tetap terkendali.
 - **Cakupan Intel ME**: `me_cleaner.py` (Strip / `-S`) efektif untuk Intel ME Gen 2-8; laptop modern CSME Gen 9-14+ memerlukan file donor ME bersih melalui fitur **Replace Donor ME (FREG2)**.
 - **Plafon `<300` Baris vs `cargo fmt --check`**: 4 modul padat (`lib.rs`, `flashrom.rs`, `dmi.rs`, `state.rs`) dijaga di bawah 300 baris; menjalankan `rustfmt` default pada keempat berkas tersebut akan melampaui 300 baris sehingga `cargo fmt --check` belum menjadi gate otomatis di `./scripts/check.sh`.
-- **Distribusi & Update**: tidak ada auto-updater online; pembaruan dilakukan lewat GitHub Release `v3.0.0` (`.deb`/`.AppImage`) atau `cargo tauri build` lokal. Pengujian runtime utama difokuskan pada `.deb` Debian/Ubuntu x86_64.
+- **Distribusi & Update**: tidak ada auto-updater online; pembaruan dilakukan lewat GitHub Release `v3.0.1` (`.deb`/`.AppImage`) atau `cargo tauri build` lokal. Pengujian runtime utama difokuskan pada `.deb` Debian/Ubuntu x86_64.
 - **Backup On-Demand**: penyimpanan berkas backup `.bin` ke folder customer tetap diinisiasi oleh operator (tidak ada sinkronisasi cloud otomatis).

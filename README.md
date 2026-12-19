@@ -2,7 +2,7 @@
 
 Aplikasi desktop native Linux untuk membaca, memverifikasi, membandingkan, dan memprogram IC BIOS/EEPROM SPI memakai CH341A (`1a86:5512`) dan `flashrom` di meja servis Megapass Intra Solusindo, Sidoarjo.
 
-Versi 3.0 dibangun ulang tanpa Node.js (`0 B node_modules`), memusatkan buffer firmware (`<= 64 MiB`) di Rust, dan menghasilkan paket `.deb` berukuran `3,8 MB` dengan 374 database chip serta 37 tes otomatis.
+Versi 3.0 dibangun ulang tanpa Node.js (`0 B node_modules`), memusatkan buffer firmware (`<= 64 MiB`) di Rust, dan menghasilkan paket `.deb` berukuran `2,5 MB` dengan 374 database chip serta 37 tes otomatis.
 
 ## Topologi Sistem
 
@@ -65,11 +65,11 @@ CH341A-programer/
 
 ## Instalasi & Smoke Test
 
-Unduh paket `.deb` atau `.AppImage` siap pakai beserta `SHA256SUMS.txt` dari [GitHub Release v3.0.0](https://github.com/4ntiDandruff/CH341A-BIOS-Flasher-Tauri/releases/tag/v3.0.0):
+Unduh paket `.deb` atau `.AppImage` siap pakai beserta `SHA256SUMS.txt` dari [GitHub Release v3.0.1](https://github.com/4ntiDandruff/CH341A-BIOS-Flasher-Tauri/releases/tag/v3.0.1):
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
-sudo dpkg -i BIOS-Flasher-Professional_3.0.0_amd64.deb
+sudo dpkg -i BIOS-Flasher-Professional_3.0.1_amd64.deb
 ```
 
 Untuk build lokal dan verifikasi penuh dari source (tanpa Node.js):

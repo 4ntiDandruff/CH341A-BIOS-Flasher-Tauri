@@ -1,6 +1,6 @@
 # BRIEF: BIOS Flasher Professional v3.0
 
-Dokumen ringkas kondisi aktual proyek pasca-stabilisasi di produksi (`v3.0.0`). Menggantikan dokumen perencanaan awal (`blueprint.md`).
+Dokumen ringkas kondisi aktual proyek pasca-stabilisasi di produksi (`v3.0.1`). Menggantikan dokumen perencanaan awal (`blueprint.md`).
 
 ## Masalah Nyata & Pengguna
 - **Pengguna**: Teknisi perangkat keras laptop dan ponsel di meja servis Megapass Intra Solusindo, Sidoarjo, yang melakukan dump, backup, perbaikan DMI/Intel ME, dan pemrograman ulang IC EEPROM/BIOS SPI di Linux.
@@ -24,13 +24,13 @@ Dokumen ringkas kondisi aktual proyek pasca-stabilisasi di produksi (`v3.0.0`). 
 - Tidak memakai Node.js, npm, React, Vite, atau DaisyUI pada tahap pengembangan maupun build rilis.
 
 ## Batasan Keras
-- **Zero-Node Delivery & Distribusi**: CSS dikompilasi oleh `tailwindcss` v4 Standalone CLI (`--minify`) dan aplikasi dipaketkan lewat `cargo-tauri` menjadi `.deb` (`3,8 MB`) dan `.AppImage` (`80 MB`), terbit di GitHub Release `v3.0.0` beserta `SHA256SUMS.txt`.
+- **Zero-Node Delivery & Distribusi**: CSS dikompilasi oleh `tailwindcss` v4 Standalone CLI (`--minify`) dan aplikasi dipaketkan lewat `cargo-tauri` menjadi `.deb` (`2,5 MB`) dan `.AppImage` (`80 MB`), terbit di GitHub Release `v3.0.1` beserta `SHA256SUMS.txt`.
 - **Plafon Ukuran & Memori**: batas berkas BIOS `<= 64 MiB`, log ekspor `<= 4 MiB`, IPC hex dibatasi halaman 4 KB, dan setiap berkas kode tulis-tangan dijaga `< 300` baris (dicek otomatis di `./scripts/check.sh`).
 - **Keamanan File & UI**: temp file hardware/ME wajib dibuat eksklusif mode `0600` (RAII `TempFile`), menolak file spesial/direktori; UI 100% Borderless Solid Matte OLED, CSP ketat, tanpa `window.confirm()`, tanpa emoji.
 
 ## Asumsi Belum Terverifikasi
 - Uji lapangan langsung pada seluruh variasi chip 1.8V non-Winbond dan laptop Intel CSME Gen 13-14+ bergantung pada unit servis fisik yang masuk ke meja kerja; logika parser dan batas IFD telah diverifikasi lewat 37 unit/adversarial tests.
-- Distribusi rilis saat ini diverifikasi di Linux Debian/Ubuntu x86_64 (`.deb`); paket `.AppImage` telah dibangun dan diunggah ke GitHub Release `v3.0.0`, namun belum diuji di distro non-Debian (Fedora/Arch).
+- Distribusi rilis saat ini diverifikasi di Linux Debian/Ubuntu x86_64 (`.deb`); paket `.AppImage` telah dibangun dan diunggah ke GitHub Release `v3.0.1`, namun belum diuji di distro non-Debian (Fedora/Arch).
 
 ## Kriteria Hijau Manual Operator
 1. Jalankan `./scripts/check.sh` dari root repo dan pastikan keluaran akhir `[+] ALL CHECKS PASSED` (`exit 0`).

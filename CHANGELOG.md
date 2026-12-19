@@ -2,17 +2,21 @@
 
 Semua catatan perubahan penting pada proyek **BIOS Flasher** milik Megapass Sidoarjo akan dicatat di file ini secara berkala.
 
-## [Unreleased]
+## [3.0.1] - 2026-12-19
 
 ### Added
 - Dokumentasi kerja pasca-stabilisasi: `docs/BRIEF.md`, `docs/RUNBOOK.md`, dan 5 ADR bernomor (`docs/adr/0001..0005`).
 - 4 tes regresi Rust baru (validasi `flashrom v1.6.0` `--wp-status`, proteksi `FREG2 base=0`, pemindaian multi-kemunculan `MSDM`, serta penolakan direktori/file spesial).
 
 ### Changed
+- Rombak UI/UX ke Obsidian Matte tenang (tangga luminansi `#000000 -> #0D0F14 -> #15171E -> #21242E -> #2D313E`, 1 Primary CTA, tab menyatu di workspace, panel DMI & Intel ME terstruktur, sidebar pas tanpa scroll di 1280x800).
+- Optimasi startup Linux WebKit2GTK X11 (`WEBKIT_DISABLE_DMABUF_RENDERER=1` + `WEBKIT_DISABLE_COMPOSITING_MODE=1`, `"backgroundColor": "#000000"`, `<link rel="modulepreload">`, `Promise.all` boot IPC) memangkas waktu buka dari ~1,47s ke ~0,88s tanpa flash putih.
+- Profil rilis Cargo (`lto = "thin"`, `codegen-units = 1`, `strip = true`, `panic = "abort"`) menurunkan ukuran biner dari 15 MB ke 6,6 MB dan paket `.deb` dari 3,8 MB ke 2,5 MB.
 - Deduplikasi helper frontend (`escHtml`, `fmtHex` ke `store.js`), pengetatan visibilitas internal modul Rust, import eksplisit di `lib.rs`, dan `rustfmt` pada modul aman.
 - Gate `./scripts/check.sh` kini memeriksa batas baris `docs/BRIEF.md` (`<=150` baris) menggantikan `blueprint.md`.
 
 ### Fixed
+- Perbaikan visual kolom ASCII Hex Viewer yang bergeser saat highlight diff `*XX*` (diganti sel `w-[2ch]` presisi + header kolom sticky sejajar + redupkan byte `00`/`FF`).
 - 10 perbaikan bug fungsional hasil deep audit backend dan frontend (lookup chip 1.8V deterministik, parsing `length=` pada `flashrom v1.6.0`, proteksi batas `FREG2 >= 0x1000`, pemindaian multi-signature DMI/MSDM, penguncian `HardwareLock` pada `clean_me_region`, memoized render anti-clobber input DMI, guard klik ganda dialog file, dan perataan hex parsial).
 
 ### Removed
